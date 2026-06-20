@@ -21,6 +21,7 @@ import '../../features/announcements/presentation/announcement_create_page.dart'
 import '../../features/announcements/presentation/announcement_detail_page.dart';
 import '../../features/announcements/presentation/announcement_list_page.dart';
 import '../../features/auth/presentation/community_convention_page.dart';
+import '../../features/auth/presentation/default_layout.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
 import '../../features/auth/presentation/review_status_page.dart';
@@ -145,49 +146,49 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.communityConvention, name: 'community-convention', builder: (c, s) => const CommunityConventionPage()),
       GoRoute(path: AppRoutes.reviewStatus, name: 'review-status', builder: (c, s) => const ReviewStatusPage()),
 
-      // 普通用户区
-      GoRoute(path: AppRoutes.home, name: 'home', builder: (c, s) => const PostListPage()),
-      GoRoute(path: AppRoutes.profileEdit, name: 'profile-edit', builder: (c, s) => const ProfileEditPage()),
-      GoRoute(path: AppRoutes.classmates, name: 'classmate-list', builder: (c, s) => const ClassmateListPage()),
+      // 普通用户区（DefaultLayout 提供底部导航 + 顶栏 + 抽屉菜单）
+      GoRoute(path: AppRoutes.home, name: 'home', builder: (c, s) => const DefaultLayout(child: PostListPage())),
+      GoRoute(path: AppRoutes.profileEdit, name: 'profile-edit', builder: (c, s) => const DefaultLayout(child: ProfileEditPage())),
+      GoRoute(path: AppRoutes.classmates, name: 'classmate-list', builder: (c, s) => const DefaultLayout(child: ClassmateListPage())),
       GoRoute(
         path: AppRoutes.classmateDetail,
         name: 'classmate-detail',
-        builder: (c, s) => ClassmateDetailPage(accountId: s.pathParameters['accountId'] ?? ''),
+        builder: (c, s) => DefaultLayout(child: ClassmateDetailPage(accountId: s.pathParameters['accountId'] ?? '')),
       ),
-      GoRoute(path: AppRoutes.postCreate, name: 'post-create', builder: (c, s) => const PostCreatePage()),
+      GoRoute(path: AppRoutes.postCreate, name: 'post-create', builder: (c, s) => const DefaultLayout(child: PostCreatePage())),
       GoRoute(
         path: AppRoutes.postDetail,
         name: 'post-detail',
-        builder: (c, s) => PostDetailPage(postId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+        builder: (c, s) => DefaultLayout(child: PostDetailPage(postId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.activities, name: 'activity-list', builder: (c, s) => const ActivityListPage()),
-      GoRoute(path: AppRoutes.activityCreate, name: 'activity-create', builder: (c, s) => const ActivityCreatePage()),
+      GoRoute(path: AppRoutes.activities, name: 'activity-list', builder: (c, s) => const DefaultLayout(child: ActivityListPage())),
+      GoRoute(path: AppRoutes.activityCreate, name: 'activity-create', builder: (c, s) => const DefaultLayout(child: ActivityCreatePage())),
       GoRoute(
         path: AppRoutes.activityDetail,
         name: 'activity-detail',
-        builder: (c, s) => ActivityDetailPage(activityId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+        builder: (c, s) => DefaultLayout(child: ActivityDetailPage(activityId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.announcements, name: 'announcement-list', builder: (c, s) => const AnnouncementListPage()),
-      GoRoute(path: AppRoutes.announcementCreate, name: 'announcement-create', builder: (c, s) => const AnnouncementCreatePage()),
+      GoRoute(path: AppRoutes.announcements, name: 'announcement-list', builder: (c, s) => const DefaultLayout(child: AnnouncementListPage())),
+      GoRoute(path: AppRoutes.announcementCreate, name: 'announcement-create', builder: (c, s) => const DefaultLayout(child: AnnouncementCreatePage())),
       GoRoute(
         path: AppRoutes.announcementDetail,
         name: 'announcement-detail',
-        builder: (c, s) => AnnouncementDetailPage(announcementId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+        builder: (c, s) => DefaultLayout(child: AnnouncementDetailPage(announcementId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.albums, name: 'album-list', builder: (c, s) => const AlbumListPage()),
-      GoRoute(path: AppRoutes.albumCreate, name: 'album-create', builder: (c, s) => const AlbumCreatePage()),
+      GoRoute(path: AppRoutes.albums, name: 'album-list', builder: (c, s) => const DefaultLayout(child: AlbumListPage())),
+      GoRoute(path: AppRoutes.albumCreate, name: 'album-create', builder: (c, s) => const DefaultLayout(child: AlbumCreatePage())),
       GoRoute(
         path: AppRoutes.albumDetail,
         name: 'album-detail',
-        builder: (c, s) => AlbumDetailPage(albumId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+        builder: (c, s) => DefaultLayout(child: AlbumDetailPage(albumId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
       GoRoute(
         path: AppRoutes.photoDetail,
         name: 'photo-detail',
-        builder: (c, s) => PhotoDetailPage(photoId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+        builder: (c, s) => DefaultLayout(child: PhotoDetailPage(photoId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', builder: (c, s) => const BirthdayPage()),
-      GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (c, s) => const NotificationsPage()),
+      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', builder: (c, s) => const DefaultLayout(child: BirthdayPage())),
+      GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (c, s) => const DefaultLayout(child: NotificationsPage())),
 
       // 管理区
       GoRoute(path: AppRoutes.admin, name: 'admin', redirect: (c, s) => AppRoutes.adminUsers),
