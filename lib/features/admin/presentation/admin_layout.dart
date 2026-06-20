@@ -63,7 +63,7 @@ class _DesktopSide extends StatelessWidget {
             ]),
           ),
         ),
-        Expanded(child: Container(color: AppColors.adminContent, child: child)),
+        Expanded(child: Container(color: AppColors.adminContent, child: SafeArea(child: child))),
       ]);
 }
 
@@ -105,6 +105,6 @@ class _MobileTabs extends StatelessWidget {
             ]),
           ),
         ),
-        Expanded(child: Container(color: AppColors.adminContent, child: child)),
+        Expanded(child: Container(color: AppColors.adminContent, child: SafeArea(child: child))),
       ]);
 }
