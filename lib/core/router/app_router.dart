@@ -8,6 +8,9 @@ import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
 import '../../features/auth/presentation/review_status_page.dart';
 import '../../features/auth/presentation/splash_page.dart';
+import '../../features/posts/presentation/post_create_page.dart';
+import '../../features/posts/presentation/post_detail_page.dart';
+import '../../features/posts/presentation/post_list_page.dart';
 import '../../shared/widgets/placeholder_page.dart';
 import 'app_routes.dart';
 
@@ -121,12 +124,16 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.reviewStatus, name: 'review-status', builder: (c, s) => const ReviewStatusPage()),
 
       // 普通用户区
-      GoRoute(path: AppRoutes.home, name: 'home', builder: (c, s) => const PlaceholderPage(title: '班级动态')),
+      GoRoute(path: AppRoutes.home, name: 'home', builder: (c, s) => const PostListPage()),
       GoRoute(path: AppRoutes.profileEdit, name: 'profile-edit', builder: (c, s) => const PlaceholderPage(title: '个人资料')),
       GoRoute(path: AppRoutes.classmates, name: 'classmate-list', builder: (c, s) => const PlaceholderPage(title: '通讯录')),
       GoRoute(path: AppRoutes.classmateDetail, name: 'classmate-detail', builder: (c, s) => const PlaceholderPage(title: '同学详情')),
-      GoRoute(path: AppRoutes.postCreate, name: 'post-create', builder: (c, s) => const PlaceholderPage(title: '发布动态')),
-      GoRoute(path: AppRoutes.postDetail, name: 'post-detail', builder: (c, s) => const PlaceholderPage(title: '动态详情')),
+      GoRoute(path: AppRoutes.postCreate, name: 'post-create', builder: (c, s) => const PostCreatePage()),
+      GoRoute(
+        path: AppRoutes.postDetail,
+        name: 'post-detail',
+        builder: (c, s) => PostDetailPage(postId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+      ),
       GoRoute(path: AppRoutes.activities, name: 'activity-list', builder: (c, s) => const PlaceholderPage(title: '班级活动')),
       GoRoute(path: AppRoutes.activityCreate, name: 'activity-create', builder: (c, s) => const PlaceholderPage(title: '发起活动')),
       GoRoute(path: AppRoutes.activityDetail, name: 'activity-detail', builder: (c, s) => const PlaceholderPage(title: '活动详情')),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers.dart';
 import '../../features/auth/application/auth_notifier.dart';
+import 'realtime_event.dart';
 import 'realtime_service.dart';
 
 /// 实时服务单例。
@@ -33,4 +34,9 @@ final realtimeBootstrapProvider = Provider<void>((ref) {
   } else {
     service.stop();
   }
+});
+
+/// 实时事件流（各页面订阅自己关心的事件类型做局部刷新）。
+final realtimeEventStreamProvider = StreamProvider<RealtimeEvent>((ref) {
+  return ref.watch(realtimeServiceProvider).events;
 });

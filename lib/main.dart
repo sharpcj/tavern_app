@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 import 'app.dart';
 import 'core/providers.dart';
@@ -8,6 +9,9 @@ import 'features/auth/application/auth_notifier.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // 初始化中文日期格式化数据。
+  await initializeDateFormatting('zh_CN', null);
 
   // 初始化轻量存储。
   final prefs = await PrefsStorage.create();
