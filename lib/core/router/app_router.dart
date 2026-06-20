@@ -3,6 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/auth_notifier.dart';
+import '../../features/activities/presentation/activity_create_page.dart';
+import '../../features/activities/presentation/activity_detail_page.dart';
+import '../../features/activities/presentation/activity_list_page.dart';
+import '../../features/announcements/presentation/announcement_create_page.dart';
+import '../../features/announcements/presentation/announcement_detail_page.dart';
+import '../../features/announcements/presentation/announcement_list_page.dart';
 import '../../features/auth/presentation/community_convention_page.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
@@ -11,6 +17,9 @@ import '../../features/auth/presentation/splash_page.dart';
 import '../../features/posts/presentation/post_create_page.dart';
 import '../../features/posts/presentation/post_detail_page.dart';
 import '../../features/posts/presentation/post_list_page.dart';
+import '../../features/profile/presentation/classmate_detail_page.dart';
+import '../../features/profile/presentation/classmate_list_page.dart';
+import '../../features/profile/presentation/profile_edit_page.dart';
 import '../../shared/widgets/placeholder_page.dart';
 import 'app_routes.dart';
 
@@ -125,21 +134,33 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
       // 普通用户区
       GoRoute(path: AppRoutes.home, name: 'home', builder: (c, s) => const PostListPage()),
-      GoRoute(path: AppRoutes.profileEdit, name: 'profile-edit', builder: (c, s) => const PlaceholderPage(title: '个人资料')),
-      GoRoute(path: AppRoutes.classmates, name: 'classmate-list', builder: (c, s) => const PlaceholderPage(title: '通讯录')),
-      GoRoute(path: AppRoutes.classmateDetail, name: 'classmate-detail', builder: (c, s) => const PlaceholderPage(title: '同学详情')),
+      GoRoute(path: AppRoutes.profileEdit, name: 'profile-edit', builder: (c, s) => const ProfileEditPage()),
+      GoRoute(path: AppRoutes.classmates, name: 'classmate-list', builder: (c, s) => const ClassmateListPage()),
+      GoRoute(
+        path: AppRoutes.classmateDetail,
+        name: 'classmate-detail',
+        builder: (c, s) => ClassmateDetailPage(accountId: s.pathParameters['accountId'] ?? ''),
+      ),
       GoRoute(path: AppRoutes.postCreate, name: 'post-create', builder: (c, s) => const PostCreatePage()),
       GoRoute(
         path: AppRoutes.postDetail,
         name: 'post-detail',
         builder: (c, s) => PostDetailPage(postId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
       ),
-      GoRoute(path: AppRoutes.activities, name: 'activity-list', builder: (c, s) => const PlaceholderPage(title: '班级活动')),
-      GoRoute(path: AppRoutes.activityCreate, name: 'activity-create', builder: (c, s) => const PlaceholderPage(title: '发起活动')),
-      GoRoute(path: AppRoutes.activityDetail, name: 'activity-detail', builder: (c, s) => const PlaceholderPage(title: '活动详情')),
-      GoRoute(path: AppRoutes.announcements, name: 'announcement-list', builder: (c, s) => const PlaceholderPage(title: '公告')),
-      GoRoute(path: AppRoutes.announcementCreate, name: 'announcement-create', builder: (c, s) => const PlaceholderPage(title: '发布公告')),
-      GoRoute(path: AppRoutes.announcementDetail, name: 'announcement-detail', builder: (c, s) => const PlaceholderPage(title: '公告详情')),
+      GoRoute(path: AppRoutes.activities, name: 'activity-list', builder: (c, s) => const ActivityListPage()),
+      GoRoute(path: AppRoutes.activityCreate, name: 'activity-create', builder: (c, s) => const ActivityCreatePage()),
+      GoRoute(
+        path: AppRoutes.activityDetail,
+        name: 'activity-detail',
+        builder: (c, s) => ActivityDetailPage(activityId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+      ),
+      GoRoute(path: AppRoutes.announcements, name: 'announcement-list', builder: (c, s) => const AnnouncementListPage()),
+      GoRoute(path: AppRoutes.announcementCreate, name: 'announcement-create', builder: (c, s) => const AnnouncementCreatePage()),
+      GoRoute(
+        path: AppRoutes.announcementDetail,
+        name: 'announcement-detail',
+        builder: (c, s) => AnnouncementDetailPage(announcementId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+      ),
       GoRoute(path: AppRoutes.albums, name: 'album-list', builder: (c, s) => const PlaceholderPage(title: '班级相册')),
       GoRoute(path: AppRoutes.albumCreate, name: 'album-create', builder: (c, s) => const PlaceholderPage(title: '创建相册')),
       GoRoute(path: AppRoutes.albumDetail, name: 'album-detail', builder: (c, s) => const PlaceholderPage(title: '相册详情')),
