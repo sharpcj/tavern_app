@@ -3,6 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/application/auth_notifier.dart';
+import '../../features/auth/presentation/community_convention_page.dart';
+import '../../features/auth/presentation/login_page.dart';
+import '../../features/auth/presentation/register_page.dart';
+import '../../features/auth/presentation/review_status_page.dart';
+import '../../features/auth/presentation/splash_page.dart';
 import '../../shared/widgets/placeholder_page.dart';
 import 'app_routes.dart';
 
@@ -105,11 +110,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       // 公共/游客
-      GoRoute(path: AppRoutes.splash, name: 'splash', builder: (c, s) => const PlaceholderPage(title: '开屏', showAppBar: false)),
-      GoRoute(path: AppRoutes.login, name: 'login', builder: (c, s) => const PlaceholderPage(title: '登录')),
-      GoRoute(path: AppRoutes.register, name: 'register', builder: (c, s) => const PlaceholderPage(title: '注册')),
-      GoRoute(path: AppRoutes.communityConvention, name: 'community-convention', builder: (c, s) => const PlaceholderPage(title: '社区公约')),
-      GoRoute(path: AppRoutes.reviewStatus, name: 'review-status', builder: (c, s) => const PlaceholderPage(title: '审核状态')),
+      GoRoute(path: AppRoutes.splash, name: 'splash', builder: (c, s) => const SplashPage()),
+      GoRoute(
+        path: AppRoutes.login,
+        name: 'login',
+        builder: (c, s) => LoginPage(redirect: s.uri.queryParameters['redirect']),
+      ),
+      GoRoute(path: AppRoutes.register, name: 'register', builder: (c, s) => const RegisterPage()),
+      GoRoute(path: AppRoutes.communityConvention, name: 'community-convention', builder: (c, s) => const CommunityConventionPage()),
+      GoRoute(path: AppRoutes.reviewStatus, name: 'review-status', builder: (c, s) => const ReviewStatusPage()),
 
       // 普通用户区
       GoRoute(path: AppRoutes.home, name: 'home', builder: (c, s) => const PlaceholderPage(title: '班级动态')),
