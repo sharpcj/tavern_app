@@ -66,5 +66,9 @@ app.*.map.json
 *.tmp
 Thumbs.db
 
+# 本地开发配置（含局域网 IP 等机器相关地址，不进仓库；模板见 config/dev.example.json）
+/config/dev.json
+/config/*.local.json
+
 # Web 前端参考源码（仅供开发参考，不属于本项目代码，不纳入版本控制）
 docs/frontend/

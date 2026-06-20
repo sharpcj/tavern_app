@@ -9,8 +9,10 @@ class AppConfig {
 
   /// API Base URL（已含 `/api` 后缀，不含 `/v1`）。
   ///
-  /// 通过 `--dart-define=API_BASE_URL=https://your-domain/api` 覆盖。
-  /// 默认值仅用于本地开发，部署时务必覆盖。
+  /// 配置优先级：运行时传入的 `--dart-define`/`--dart-define-from-file` > 此默认值。
+  /// - 本地真机/模拟器调试：用 `--dart-define-from-file=config/dev.json` 传入本机地址，
+  ///   该文件已被 git 忽略，不进仓库（参考 config/dev.example.json）。
+  /// - 此处默认值取 Android 模拟器回环地址，仅作兜底；生产由 CI/打包时用 --dart-define 覆盖为正式域名。
   static const String apiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
     defaultValue: 'http://10.0.2.2:8000/api',

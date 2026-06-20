@@ -1,0 +1,7 @@
+{
+  "_comment": "本地开发配置模板。复制为 dev.json 并改成你自己的地址（dev.json 已被 git 忽略，不进仓库）。",
+  "_usage": "运行：flutter run --dart-define-from-file=config/dev.json；Android Studio：Run > Edit Configurations > Additional run args 填 --dart-define-from-file=config/dev.json",
+  "_note_baseurl": "API_BASE_URL 必须带 /api 后缀；真机用电脑局域网 IP，Android 模拟器用 http://10.0.2.2:8000/api，iOS 模拟器用 http://127.0.0.1:8000/api",
+  "API_BASE_URL": "http://192.168.x.x:8000/api",
+  "SPLASH_TITLE": "松滋一中2010届高三4班社区"
+}
