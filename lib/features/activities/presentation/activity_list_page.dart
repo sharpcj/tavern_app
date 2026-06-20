@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../shared/enums/app_enums.dart';
 import '../../../shared/utils/formatters.dart';
 import '../application/activities_providers.dart';
 import '../data/activity_models.dart';

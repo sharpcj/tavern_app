@@ -18,8 +18,6 @@ class AnnouncementListPage extends ConsumerStatefulWidget {
 
 class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
   List<AnnouncementListItem> _items = [];
-  int _page = 1;
-  int _total = 0;
   bool _loading = false;
 
   @override
@@ -29,11 +27,11 @@ class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
   }
 
   Future<void> _load({int page = 1}) async {
-    setState(() { _loading = true; _page = page; });
+    setState(() => _loading = true);
     try {
       final resp = await ref.read(announcementsRepositoryProvider).fetchList(page: page);
       if (!mounted) return;
-      setState(() { _items = resp.results; _total = resp.count; });
+      setState(() => _items = resp.results);
     } catch (_) {}
     if (mounted) setState(() => _loading = false);
   }
