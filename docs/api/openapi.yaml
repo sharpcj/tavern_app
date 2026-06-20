@@ -1,0 +1,5284 @@
+openapi: 3.0.3
+info:
+  title: Tavern API
+  version: 0.1.0
+  description: 高中同班同学社区网站 API 契约。
+paths:
+  /api/admin/contents/albums/:
+    get:
+      operationId: api_admin_contents_albums_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-contents
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContentItemList'
+          description: ''
+  /api/admin/contents/albums/{id}/hide/:
+    post:
+      operationId: api_admin_contents_albums_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/admin/contents/comments/:
+    get:
+      operationId: api_admin_contents_comments_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-contents
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContentItemList'
+          description: ''
+  /api/admin/contents/comments/{id}/delete/:
+    post:
+      operationId: api_admin_contents_comments_delete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/admin/contents/comments/{id}/hide/:
+    post:
+      operationId: api_admin_contents_comments_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/admin/contents/photos/:
+    get:
+      operationId: api_admin_contents_photos_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-contents
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContentItemList'
+          description: ''
+  /api/admin/contents/photos/{id}/hide/:
+    post:
+      operationId: api_admin_contents_photos_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/admin/contents/posts/:
+    get:
+      operationId: api_admin_contents_posts_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-contents
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContentItemList'
+          description: ''
+  /api/admin/contents/posts/{id}/delete/:
+    post:
+      operationId: api_admin_contents_posts_delete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/admin/contents/posts/{id}/hide/:
+    post:
+      operationId: api_admin_contents_posts_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/health/:
+    get:
+      operationId: api_health_retrieve
+      description: Small unauthenticated health endpoint for local and deployment
+        checks.
+      tags:
+      - common
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: Service is alive.
+  /api/v1/activities/:
+    get:
+      operationId: activities_list
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: 按状态筛选
+      tags:
+      - activities
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedActivityListList'
+          description: ''
+    post:
+      operationId: activities_create
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ActivityCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActivityCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityDetail'
+          description: ''
+  /api/v1/activities/{id}/:
+    get:
+      operationId: activities_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - activities
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityDetail'
+          description: ''
+  /api/v1/activities/{id}/chain/:
+    post:
+      operationId: activities_chain_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChainRecord'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChainRecord'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChainRecord'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChainRecord'
+          description: ''
+  /api/v1/activities/{id}/delete/:
+    delete:
+      operationId: activities_delete_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - activities
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/activities/{id}/edit/:
+    patch:
+      operationId: activities_edit_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedActivityCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedActivityCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedActivityCreate'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityDetail'
+          description: ''
+  /api/v1/activities/{id}/signup/:
+    post:
+      operationId: activities_signup_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Signup'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Signup'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Signup'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Signup'
+          description: ''
+    delete:
+      operationId: activities_signup_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - activities
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/activities/{id}/update-status/:
+    post:
+      operationId: activities_update_status_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityStatusUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ActivityStatusUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ActivityStatusUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityDetail'
+          description: ''
+  /api/v1/activities/{id}/vote/:
+    post:
+      operationId: activities_vote_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Vote'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Vote'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Vote'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vote'
+          description: ''
+  /api/v1/admin/accounts/{account_id}/review/:
+    post:
+      operationId: admin_accounts_review_create
+      description: Apply an admin review decision to a user account.
+      parameters:
+      - in: path
+        name: account_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewAction'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserList'
+          description: ''
+  /api/v1/admin/accounts/pending/:
+    get:
+      operationId: admin_accounts_pending_list
+      description: List accounts that still need admin review attention.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-accounts
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminUserListList'
+          description: ''
+  /api/v1/admin/activities/:
+    get:
+      operationId: admin_activities_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-activities
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminActivityItemList'
+          description: ''
+  /api/v1/admin/activities/{id}/delete/:
+    post:
+      operationId: admin_activities_delete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActivityActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActivityActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActivityActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActivityActionResponse'
+          description: ''
+  /api/v1/admin/activities/{id}/update-status/:
+    post:
+      operationId: admin_activities_update_status_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-activities
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActivityActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActivityActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActivityActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActivityActionResponse'
+          description: ''
+  /api/v1/admin/audit-logs/:
+    get:
+      operationId: admin_audit_logs_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-audit-logs
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAuditLogList'
+          description: ''
+  /api/v1/admin/contents/albums/:
+    get:
+      operationId: admin_contents_albums_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-contents
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContentItemList'
+          description: ''
+  /api/v1/admin/contents/albums/{id}/hide/:
+    post:
+      operationId: admin_contents_albums_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/v1/admin/contents/comments/:
+    get:
+      operationId: admin_contents_comments_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-contents
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContentItemList'
+          description: ''
+  /api/v1/admin/contents/comments/{id}/delete/:
+    post:
+      operationId: admin_contents_comments_delete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/v1/admin/contents/comments/{id}/hide/:
+    post:
+      operationId: admin_contents_comments_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/v1/admin/contents/photos/:
+    get:
+      operationId: admin_contents_photos_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-contents
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContentItemList'
+          description: ''
+  /api/v1/admin/contents/photos/{id}/hide/:
+    post:
+      operationId: admin_contents_photos_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/v1/admin/contents/posts/:
+    get:
+      operationId: admin_contents_posts_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-contents
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminContentItemList'
+          description: ''
+  /api/v1/admin/contents/posts/{id}/delete/:
+    post:
+      operationId: admin_contents_posts_delete_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/v1/admin/contents/posts/{id}/hide/:
+    post:
+      operationId: admin_contents_posts_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-contents
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminActionResponse'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminActionResponse'
+          description: ''
+  /api/v1/admin/reports/:
+    get:
+      operationId: admin_reports_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - admin-reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedReportList'
+          description: ''
+  /api/v1/admin/reports/{id}/:
+    get:
+      operationId: admin_reports_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-reports
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/admin/reports/{id}/handle/:
+    post:
+      operationId: admin_reports_handle_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - admin-reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportHandle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportHandle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportHandle'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+  /api/v1/admin/users/:
+    get:
+      operationId: admin_users_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-users
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminUserListList'
+          description: ''
+  /api/v1/admin/users/{account_id}/:
+    patch:
+      operationId: admin_users_partial_update
+      parameters:
+      - in: path
+        name: account_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUserUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUserUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminUserUpdate'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserDetail'
+          description: ''
+  /api/v1/admin/users/{account_id}/review-action/:
+    post:
+      operationId: admin_users_review_action_create
+      parameters:
+      - in: path
+        name: account_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - admin-users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewAction'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReviewAction'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReviewAction'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserList'
+          description: ''
+  /api/v1/admin/users/review/:
+    get:
+      operationId: admin_users_review_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - admin-users
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAdminUserListList'
+          description: ''
+  /api/v1/albums/:
+    get:
+      operationId: albums_list
+      parameters:
+      - in: query
+        name: activity
+        schema:
+          type: integer
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - albums
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAlbumListList'
+          description: ''
+    post:
+      operationId: albums_create
+      tags:
+      - albums
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlbumCreateUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AlbumCreateUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AlbumCreateUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlbumDetail'
+          description: ''
+  /api/v1/albums/{id}/:
+    get:
+      operationId: albums_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlbumDetail'
+          description: ''
+    put:
+      operationId: albums_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlbumCreateUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AlbumCreateUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AlbumCreateUpdate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlbumCreateUpdate'
+          description: ''
+    patch:
+      operationId: albums_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAlbumCreateUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAlbumCreateUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAlbumCreateUpdate'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlbumDetail'
+          description: ''
+    delete:
+      operationId: albums_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/albums/{id}/photos/:
+    post:
+      operationId: albums_photos_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoUpload'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PhotoUpload'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoDetail'
+          description: ''
+  /api/v1/announcements/:
+    get:
+      operationId: announcements_list
+      description: List active announcements or create a new announcement.
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      tags:
+      - announcements
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAnnouncementListList'
+          description: ''
+    post:
+      operationId: announcements_create
+      description: List active announcements or create a new announcement.
+      tags:
+      - announcements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+          description: ''
+  /api/v1/announcements/{id}/:
+    get:
+      operationId: announcements_retrieve
+      description: Retrieve, update, or soft-delete an announcement.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - announcements
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+          description: ''
+    put:
+      operationId: announcements_update
+      description: Retrieve, update, or soft-delete an announcement.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - announcements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnnouncementWrite'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementWrite'
+          description: ''
+    patch:
+      operationId: announcements_partial_update
+      description: Retrieve, update, or soft-delete an announcement.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - announcements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAnnouncementWrite'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAnnouncementWrite'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAnnouncementWrite'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+          description: ''
+    delete:
+      operationId: announcements_destroy
+      description: Retrieve, update, or soft-delete an announcement.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - announcements
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/announcements/{id}/read-confirm/:
+    post:
+      operationId: announcements_read_confirm_create
+      description: Confirm that the current user has read an important announcement.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - announcements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementDetail'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AnnouncementDetail'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnnouncementDetail'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnnouncementDetail'
+          description: ''
+  /api/v1/announcements/pinned/:
+    get:
+      operationId: announcements_pinned_list
+      description: List active pinned announcements for the homepage banner.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - announcements
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedAnnouncementListList'
+          description: ''
+  /api/v1/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      description: Return the current user's account and review status.
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentUser'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: auth_register_create
+      description: Register a pending account for identity review.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Register'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Register'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Register'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/v1/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: JWT login endpoint with a stricter auth throttle scope.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPair'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: auth_token_refresh_create
+      description: JWT refresh endpoint with the same auth throttle scope.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefresh'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/birthdays/current-month/:
+    get:
+      operationId: birthdays_current_month_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - birthdays
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBirthdayClassmateList'
+          description: ''
+  /api/v1/birthdays/wishes/:
+    get:
+      operationId: birthdays_wishes_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      - in: query
+        name: recipient
+        schema:
+          type: string
+        description: 按被祝福人 account_id 筛选
+      tags:
+      - birthdays
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBirthdayWishList'
+          description: ''
+    post:
+      operationId: birthdays_wishes_create
+      tags:
+      - birthdays
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BirthdayWishCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BirthdayWishCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BirthdayWishCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BirthdayWish'
+          description: ''
+  /api/v1/birthdays/wishes/{id}/:
+    delete:
+      operationId: birthdays_wishes_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - birthdays
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/birthdays/wishes/{id}/hide/:
+    post:
+      operationId: birthdays_wishes_hide_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - birthdays
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BirthdayWish'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BirthdayWish'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BirthdayWish'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BirthdayWish'
+          description: ''
+  /api/v1/classmates/:
+    get:
+      operationId: classmates_list
+      description: Paginated classmate directory with search and filter.
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+        description: 按城市精确筛选
+      - in: query
+        name: occupation
+        schema:
+          type: string
+        description: 按行业模糊筛选
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: 页码
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: 每页条数
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: 按姓名、城市、行业模糊搜索
+      tags:
+      - classmates
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedClassmateListList'
+          description: ''
+  /api/v1/classmates/{account_id}/:
+    get:
+      operationId: classmates_retrieve
+      description: View a single classmate's profile with visibility-filtered contact
+        info.
+      parameters:
+      - in: path
+        name: account_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - classmates
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassmateDetail'
+          description: ''
+  /api/v1/comments/{id}/:
+    delete:
+      operationId: comments_destroy
+      description: Soft-delete own comment.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/comments/{id}/replies/:
+    post:
+      operationId: comments_replies_create
+      description: Create a reply to any existing comment while keeping two-level
+        display.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/events/since/:
+    get:
+      operationId: events_since_list
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: integer
+        description: 只返回该事件 ID 之后的事件
+      tags:
+      - realtime-events
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RealtimeEvent'
+          description: ''
+  /api/v1/health/:
+    get:
+      operationId: health_retrieve
+      description: Small unauthenticated health endpoint for local and deployment
+        checks.
+      tags:
+      - common
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: Service is alive.
+  /api/v1/me/profile/:
+    get:
+      operationId: me_profile_retrieve
+      description: View or edit the current user's own profile.
+      tags:
+      - profile
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: me_profile_partial_update
+      description: View or edit the current user's own profile.
+      tags:
+      - profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfile'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/v1/notifications/:
+    get:
+      operationId: notifications_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/v1/notifications/{id}/read/:
+    post:
+      operationId: notifications_read_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Notification'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Notification'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Notification'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/read-all/:
+    post:
+      operationId: notifications_read_all_create
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Notification'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Notification'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Notification'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /api/v1/photo-comments/{id}/:
+    delete:
+      operationId: photo_comments_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/photo-comments/{id}/replies/:
+    post:
+      operationId: photo_comments_replies_create
+      description: Create a reply to any photo comment while keeping flat two-level
+        display.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoCommentCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PhotoCommentCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoCommentCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoComment'
+          description: ''
+  /api/v1/photos/{id}/:
+    get:
+      operationId: photos_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoDetail'
+          description: ''
+  /api/v1/photos/{id}/comments/:
+    post:
+      operationId: photos_comments_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhotoCommentCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PhotoCommentCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhotoCommentCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhotoComment'
+          description: ''
+  /api/v1/photos/{id}/delete/:
+    delete:
+      operationId: photos_delete_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - albums
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/posts/:
+    get:
+      operationId: posts_list
+      description: List or create feed posts.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+        description: 按分类筛选
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: 页码
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+        description: 每页条数
+      tags:
+      - posts
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostListList'
+          description: ''
+    post:
+      operationId: posts_create
+      description: List or create feed posts.
+      tags:
+      - posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDetail'
+          description: ''
+  /api/v1/posts/{id}/:
+    get:
+      operationId: posts_retrieve
+      description: Retrieve, update or soft-delete a post.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - posts
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDetail'
+          description: ''
+    put:
+      operationId: posts_update
+      description: Retrieve, update or soft-delete a post.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostCreate'
+          description: ''
+    patch:
+      operationId: posts_partial_update
+      description: Retrieve, update or soft-delete a post.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreate'
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDetail'
+          description: ''
+    delete:
+      operationId: posts_destroy
+      description: Retrieve, update or soft-delete a post.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - posts
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/posts/{id}/pin/:
+    post:
+      operationId: posts_pin_create
+      description: Toggle pin status for a post (super admin only).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - posts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PinToggle'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PinToggle'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PinToggle'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDetail'
+          description: ''
+  /api/v1/posts/{post_pk}/comments/:
+    get:
+      operationId: posts_comments_list
+      description: List comments for a post, or create a top-level comment.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: 分页结果集中的页码。
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: 每页返回的结果数量。
+        schema:
+          type: integer
+      - in: path
+        name: post_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCommentList'
+          description: ''
+    post:
+      operationId: posts_comments_create
+      description: List comments for a post, or create a top-level comment.
+      parameters:
+      - in: path
+        name: post_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommentCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/reports/:
+    post:
+      operationId: reports_create
+      tags:
+      - reports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReportCreate'
+        required: true
+      security:
+      - jwtAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+          description: ''
+components:
+  schemas:
+    AccountStatusEnum:
+      enum:
+      - normal
+      - restricted
+      - banned
+      type: string
+      description: |-
+        * `normal` - 正常
+        * `restricted` - 已限制
+        * `banned` - 已封禁
+    ActionTypeEnum:
+      enum:
+      - ignore
+      - hide_content
+      - delete_content
+      - request_revision
+      - warn_user
+      - restrict_user
+      - ban_user
+      type: string
+      description: |-
+        * `ignore` - 忽略举报
+        * `hide_content` - 隐藏内容
+        * `delete_content` - 删除内容
+        * `request_revision` - 要求修改
+        * `warn_user` - 警告用户
+        * `restrict_user` - 限制用户
+        * `ban_user` - 封禁用户
+    ActivityCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          title: 标题
+          maxLength: 256
+        activity_type:
+          allOf:
+          - $ref: '#/components/schemas/ActivityTypeEnum'
+          title: 活动类型
+        description:
+          type: string
+          title: 活动说明
+        location:
+          type: string
+          title: 活动地点
+          maxLength: 256
+        start_time:
+          type: string
+          format: date-time
+          nullable: true
+          title: 开始时间
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+          title: 截止时间
+        max_participants:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: 人数上限
+        allow_guests:
+          type: boolean
+          title: 可带家属
+        contact_info:
+          type: string
+          title: 联系人信息
+          maxLength: 256
+        is_multi_choice:
+          type: boolean
+          title: 允许多选
+        show_voter_names:
+          type: boolean
+          title: 展示投票参与人
+        allow_vote_change:
+          type: boolean
+          title: 允许修改投票
+        vote_options:
+          type: array
+          items:
+            type: string
+          writeOnly: true
+          description: 投票选项文本列表（仅投票活动）
+      required:
+      - activity_type
+      - description
+      - title
+    ActivityDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: 标题
+          maxLength: 256
+        activity_type:
+          allOf:
+          - $ref: '#/components/schemas/ActivityTypeEnum'
+          title: 活动类型
+        activity_type_display:
+          type: string
+          readOnly: true
+        initiator_id:
+          type: string
+          format: uuid
+          readOnly: true
+        initiator_name:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          title: 活动说明
+        location:
+          type: string
+          title: 活动地点
+          maxLength: 256
+        start_time:
+          type: string
+          format: date-time
+          nullable: true
+          title: 开始时间
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+          title: 截止时间
+        max_participants:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: 人数上限
+        allow_guests:
+          type: boolean
+          title: 可带家属
+        contact_info:
+          type: string
+          title: 联系人信息
+          maxLength: 256
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ActivityStatusEnum'
+          title: 状态
+        status_display:
+          type: string
+          readOnly: true
+        is_multi_choice:
+          type: boolean
+          title: 允许多选
+        show_voter_names:
+          type: boolean
+          title: 展示投票参与人
+        allow_vote_change:
+          type: boolean
+          title: 允许修改投票
+        vote_options:
+          type: array
+          items:
+            $ref: '#/components/schemas/VoteOption'
+          readOnly: true
+        signups:
+          type: array
+          items: {}
+          readOnly: true
+        vote_results:
+          type: array
+          items: {}
+          readOnly: true
+        chain_records:
+          type: array
+          items: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 更新时间
+      required:
+      - activity_type
+      - activity_type_display
+      - chain_records
+      - created_at
+      - description
+      - id
+      - initiator_id
+      - initiator_name
+      - signups
+      - status_display
+      - title
+      - updated_at
+      - vote_options
+      - vote_results
+    ActivityList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: 标题
+        activity_type:
+          allOf:
+          - $ref: '#/components/schemas/ActivityTypeEnum'
+          readOnly: true
+          title: 活动类型
+        activity_type_display:
+          type: string
+          readOnly: true
+        initiator_name:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ActivityStatusEnum'
+          readOnly: true
+          title: 状态
+        status_display:
+          type: string
+          readOnly: true
+        location:
+          type: string
+          readOnly: true
+          title: 活动地点
+        start_time:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 开始时间
+        deadline:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 截止时间
+        signup_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+      required:
+      - activity_type
+      - activity_type_display
+      - created_at
+      - deadline
+      - id
+      - initiator_name
+      - location
+      - signup_count
+      - start_time
+      - status
+      - status_display
+      - title
+    ActivityStatusEnum:
+      enum:
+      - preparing
+      - open
+      - closed
+      - finished
+      - cancelled
+      type: string
+      description: |-
+        * `preparing` - 筹备中
+        * `open` - 报名中
+        * `closed` - 已截止
+        * `finished` - 已结束
+        * `cancelled` - 已取消
+    ActivityStatusUpdate:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/ActivityStatusUpdateStatusEnum'
+      required:
+      - status
+    ActivityStatusUpdateStatusEnum:
+      enum:
+      - open
+      - closed
+      - finished
+      - cancelled
+      type: string
+      description: |-
+        * `open` - 报名中
+        * `closed` - 已截止
+        * `finished` - 已结束
+        * `cancelled` - 已取消
+    ActivityTypeEnum:
+      enum:
+      - gathering
+      - voting
+      - chain
+      type: string
+      description: |-
+        * `gathering` - 聚会报名
+        * `voting` - 投票
+        * `chain` - 接龙
+    AdminActionResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    AdminActivityActionResponse:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    AdminActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        activity_type:
+          type: string
+        initiator_name:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - activity_type
+      - created_at
+      - id
+      - initiator_name
+      - status
+      - title
+    AdminContentItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        author_name:
+          type: string
+        uploader_name:
+          type: string
+        creator_name:
+          type: string
+        content:
+          type: string
+        caption:
+          type: string
+        title:
+          type: string
+        album_title:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - status
+    AdminUserDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        account_id:
+          type: string
+          format: uuid
+          readOnly: true
+          title: 账号唯一标识
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: 邮箱
+        real_name:
+          type: string
+          readOnly: true
+          title: 真实姓名
+        high_school:
+          type: string
+          readOnly: true
+          title: 高三所在学校
+        high_school_class:
+          type: string
+          readOnly: true
+          title: 高三所在班级
+        nickname:
+          type: string
+          readOnly: true
+          title: 外号
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+          title: 角色
+        role_display:
+          type: string
+          readOnly: true
+        review_status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+          title: 审核状态
+        review_status_display:
+          type: string
+          readOnly: true
+        account_status:
+          allOf:
+          - $ref: '#/components/schemas/AccountStatusEnum'
+          readOnly: true
+          title: 账号状态
+        account_status_display:
+          type: string
+          readOnly: true
+        review_note:
+          type: string
+          readOnly: true
+          title: 内部审核备注
+        review_message:
+          type: string
+          readOnly: true
+          title: 给用户的审核说明
+        reviewed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: 审核人
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 审核时间
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 注册时间
+      required:
+      - account_id
+      - account_status
+      - account_status_display
+      - date_joined
+      - email
+      - high_school
+      - high_school_class
+      - id
+      - nickname
+      - real_name
+      - review_message
+      - review_note
+      - review_status
+      - review_status_display
+      - reviewed_at
+      - reviewed_by
+      - role
+      - role_display
+    AdminUserList:
+      type: object
+      description: Admin-facing user list for review.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        account_id:
+          type: string
+          format: uuid
+          readOnly: true
+          title: 账号唯一标识
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: 邮箱
+        real_name:
+          type: string
+          readOnly: true
+          title: 真实姓名
+        high_school:
+          type: string
+          readOnly: true
+          title: 高三所在学校
+        high_school_class:
+          type: string
+          readOnly: true
+          title: 高三所在班级
+        nickname:
+          type: string
+          readOnly: true
+          title: 外号
+        extra_info:
+          type: string
+          readOnly: true
+          title: 其它信息
+        review_status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+          title: 审核状态
+        review_status_display:
+          type: string
+          readOnly: true
+        account_status:
+          allOf:
+          - $ref: '#/components/schemas/AccountStatusEnum'
+          readOnly: true
+          title: 账号状态
+        account_status_display:
+          type: string
+          readOnly: true
+        review_note:
+          type: string
+          readOnly: true
+          title: 内部审核备注
+        review_message:
+          type: string
+          readOnly: true
+          title: 给用户的审核说明
+        reviewed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: 审核人
+        reviewed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 审核时间
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 注册时间
+      required:
+      - account_id
+      - account_status
+      - account_status_display
+      - date_joined
+      - email
+      - extra_info
+      - high_school
+      - high_school_class
+      - id
+      - nickname
+      - real_name
+      - review_message
+      - review_note
+      - review_status
+      - review_status_display
+      - reviewed_at
+      - reviewed_by
+    AlbumCategoryEnum:
+      enum:
+      - campus
+      - graduation
+      - teacher
+      - gathering
+      - classmate_life
+      - memory
+      type: string
+      description: |-
+        * `campus` - 高中校园
+        * `graduation` - 毕业照
+        * `teacher` - 老师合影
+        * `gathering` - 聚会照片
+        * `classmate_life` - 同学近况
+        * `memory` - 班级纪念
+    AlbumCreateUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          title: 标题
+          maxLength: 256
+        description:
+          type: string
+          title: 说明
+        category:
+          allOf:
+          - $ref: '#/components/schemas/AlbumCategoryEnum'
+          title: 分类
+        activity:
+          type: integer
+          nullable: true
+          title: 关联活动
+      required:
+      - title
+    AlbumDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: 标题
+        description:
+          type: string
+          readOnly: true
+          title: 说明
+        category:
+          allOf:
+          - $ref: '#/components/schemas/AlbumCategoryEnum'
+          readOnly: true
+          title: 分类
+        category_display:
+          type: string
+          readOnly: true
+        creator_name:
+          type: string
+          readOnly: true
+        activity:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: 关联活动
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
+        photo_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+        photos:
+          type: array
+          items: {}
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 更新时间
+      required:
+      - activity
+      - category
+      - category_display
+      - cover_url
+      - created_at
+      - creator_name
+      - description
+      - id
+      - photo_count
+      - photos
+      - title
+      - updated_at
+    AlbumList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: 标题
+        description:
+          type: string
+          readOnly: true
+          title: 说明
+        category:
+          allOf:
+          - $ref: '#/components/schemas/AlbumCategoryEnum'
+          readOnly: true
+          title: 分类
+        category_display:
+          type: string
+          readOnly: true
+        creator_name:
+          type: string
+          readOnly: true
+        activity:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: 关联活动
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
+        photo_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+      required:
+      - activity
+      - category
+      - category_display
+      - cover_url
+      - created_at
+      - creator_name
+      - description
+      - id
+      - photo_count
+      - title
+    AnnouncementDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: 标题
+          maxLength: 256
+        content:
+          type: string
+          title: 内容
+        publisher_name:
+          type: string
+          readOnly: true
+        is_pinned:
+          type: boolean
+          title: 置顶
+        pinned_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: 置顶时间
+        require_read_confirm:
+          type: boolean
+          title: 需要已读确认
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: 过期时间
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ContentStatusEnum'
+          title: 状态
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 更新时间
+        is_read:
+          type: boolean
+          readOnly: true
+      required:
+      - content
+      - created_at
+      - id
+      - is_read
+      - publisher_name
+      - title
+      - updated_at
+    AnnouncementList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: 标题
+        publisher_name:
+          type: string
+          readOnly: true
+        is_pinned:
+          type: boolean
+          readOnly: true
+          title: 置顶
+        require_read_confirm:
+          type: boolean
+          readOnly: true
+          title: 需要已读确认
+        expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 过期时间
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+        is_read:
+          type: boolean
+          readOnly: true
+      required:
+      - created_at
+      - expires_at
+      - id
+      - is_pinned
+      - is_read
+      - publisher_name
+      - require_read_confirm
+      - title
+    AnnouncementWrite:
+      type: object
+      properties:
+        title:
+          type: string
+          title: 标题
+          maxLength: 256
+        content:
+          type: string
+          title: 内容
+        is_pinned:
+          type: boolean
+          title: 置顶
+        require_read_confirm:
+          type: boolean
+          title: 需要已读确认
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: 过期时间
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ContentStatusEnum'
+          title: 状态
+      required:
+      - content
+      - title
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        actor_name:
+          type: string
+          readOnly: true
+        action:
+          allOf:
+          - $ref: '#/components/schemas/AuditLogActionEnum'
+          readOnly: true
+          title: 操作类型
+        target_type:
+          type: string
+          nullable: true
+          readOnly: true
+        target_object_id:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: 对象 ID
+        reason:
+          type: string
+          readOnly: true
+          title: 原因
+        metadata:
+          readOnly: true
+          title: 扩展信息
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 操作时间
+      required:
+      - action
+      - actor_name
+      - created_at
+      - id
+      - metadata
+      - reason
+      - target_object_id
+      - target_type
+    AuditLogActionEnum:
+      enum:
+      - report_created
+      - report_handled
+      - content_hidden
+      - content_deleted
+      - user_warned
+      - user_restricted
+      - user_banned
+      - user_reviewed
+      - role_changed
+      - account_status_changed
+      - announcement_created
+      - announcement_updated
+      - announcement_deleted
+      - activity_status_changed
+      - activity_deleted
+      type: string
+      description: |-
+        * `report_created` - 提交举报
+        * `report_handled` - 处理举报
+        * `content_hidden` - 隐藏内容
+        * `content_deleted` - 删除内容
+        * `user_warned` - 警告用户
+        * `user_restricted` - 限制用户
+        * `user_banned` - 封禁用户
+        * `user_reviewed` - 审核用户
+        * `role_changed` - 角色变更
+        * `account_status_changed` - 账号状态变更
+        * `announcement_created` - 发布公告
+        * `announcement_updated` - 编辑公告
+        * `announcement_deleted` - 删除公告
+        * `activity_status_changed` - 活动状态变更
+        * `activity_deleted` - 删除活动
+    BirthdayClassmate:
+      type: object
+      description: Return profile avatar URLs as browser-accessible signed media URLs.
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        real_name:
+          type: string
+          readOnly: true
+        nickname:
+          type: string
+        display_name:
+          type: string
+          readOnly: true
+        avatar_url:
+          type: string
+          format: uri
+        city:
+          type: string
+        birthday_month:
+          type: integer
+      required:
+      - account_id
+      - avatar_url
+      - birthday_month
+      - city
+      - display_name
+      - nickname
+      - real_name
+    BirthdayWish:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        recipient_account_id:
+          type: string
+          nullable: true
+          readOnly: true
+        recipient_name:
+          type: string
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          title: 祝福内容
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          title: 展示身份
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+      required:
+      - content
+      - created_at
+      - display_name
+      - id
+      - recipient_account_id
+      - recipient_name
+    BirthdayWishCreate:
+      type: object
+      properties:
+        recipient_account_id:
+          type: string
+          format: uuid
+          writeOnly: true
+          nullable: true
+        recipient_account_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          writeOnly: true
+        content:
+          type: string
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          default: real_name
+      required:
+      - content
+    ChainRecord:
+      type: object
+      properties:
+        will_attend:
+          type: boolean
+          title: 是否参加
+        participant_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: 人数
+        note:
+          type: string
+          title: 备注
+          maxLength: 256
+    ClassmateDetail:
+      type: object
+      description: Single classmate detail — contact fields filtered by visibility.
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        real_name:
+          type: string
+        nickname:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+        city:
+          type: string
+        occupation:
+          type: string
+        bio:
+          type: string
+        birthday_month:
+          type: integer
+        email:
+          type: string
+          nullable: true
+          readOnly: true
+        phone:
+          type: string
+          nullable: true
+          readOnly: true
+        wechat:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - account_id
+      - avatar_url
+      - bio
+      - birthday_month
+      - city
+      - email
+      - nickname
+      - occupation
+      - phone
+      - real_name
+      - wechat
+    ClassmateList:
+      type: object
+      description: Public classmate directory list item — no contact info.
+      properties:
+        account_id:
+          type: string
+          format: uuid
+        real_name:
+          type: string
+        nickname:
+          type: string
+        avatar_url:
+          type: string
+          format: uri
+        city:
+          type: string
+        occupation:
+          type: string
+        bio:
+          type: string
+        birthday_month:
+          type: integer
+      required:
+      - account_id
+      - avatar_url
+      - bio
+      - birthday_month
+      - city
+      - nickname
+      - occupation
+      - real_name
+    Comment:
+      type: object
+      description: Comment with replies nested.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author_id:
+          type: string
+          format: uuid
+          readOnly: true
+        author_real_name:
+          type: string
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          title: 内容
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          title: 展示身份
+        parent:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: 所属一级评论
+        replies:
+          type: array
+          items: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+      required:
+      - author_id
+      - author_real_name
+      - content
+      - created_at
+      - display_name
+      - id
+      - parent
+      - replies
+    CommentCreate:
+      type: object
+      description: Create a comment or reply.
+      properties:
+        content:
+          type: string
+          title: 内容
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          title: 展示身份
+      required:
+      - content
+    ContactVisibilityEnum:
+      enum:
+      - everyone
+      - selected
+      - only_me
+      type: string
+      description: |-
+        * `everyone` - 所有人可见
+        * `selected` - 指定同学可见
+        * `only_me` - 仅自己可见
+    ContentStatusEnum:
+      enum:
+      - draft
+      - published
+      - hidden
+      - deleted
+      - pending_review
+      type: string
+      description: |-
+        * `draft` - 草稿
+        * `published` - 已发布
+        * `hidden` - 已隐藏
+        * `deleted` - 已删除
+        * `pending_review` - 待审核
+    CurrentUser:
+      type: object
+      description: Current user's non-sensitive account and review status.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        account_id:
+          type: string
+          format: uuid
+          readOnly: true
+          title: 账号唯一标识
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: 邮箱
+        real_name:
+          type: string
+          readOnly: true
+          title: 真实姓名
+        high_school:
+          type: string
+          readOnly: true
+          title: 高三所在学校
+        high_school_class:
+          type: string
+          readOnly: true
+          title: 高三所在班级
+        nickname:
+          type: string
+          readOnly: true
+          title: 外号
+        extra_info:
+          type: string
+          readOnly: true
+          title: 其它信息
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
+          title: 角色
+        role_display:
+          type: string
+          readOnly: true
+        review_status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+          title: 审核状态
+        review_status_display:
+          type: string
+          readOnly: true
+        account_status:
+          allOf:
+          - $ref: '#/components/schemas/AccountStatusEnum'
+          readOnly: true
+          title: 账号状态
+        account_status_display:
+          type: string
+          readOnly: true
+        review_message:
+          type: string
+          readOnly: true
+          title: 给用户的审核说明
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 注册时间
+      required:
+      - account_id
+      - account_status
+      - account_status_display
+      - date_joined
+      - email
+      - extra_info
+      - high_school
+      - high_school_class
+      - id
+      - nickname
+      - real_name
+      - review_message
+      - review_status
+      - review_status_display
+      - role
+      - role_display
+    DisplayModeEnum:
+      enum:
+      - real_name
+      - nickname
+      type: string
+      description: |-
+        * `real_name` - 真实姓名
+        * `nickname` - 昵称
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        notification_type:
+          allOf:
+          - $ref: '#/components/schemas/NotificationTypeEnum'
+          readOnly: true
+          title: 通知类型
+        notification_type_display:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: 标题
+        content:
+          type: string
+          readOnly: true
+          title: 内容
+        target_type:
+          type: string
+          nullable: true
+          readOnly: true
+        target_object_id:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: 关联对象 ID
+        target_url:
+          type: string
+          nullable: true
+          readOnly: true
+        is_read:
+          type: boolean
+          readOnly: true
+          title: 是否已读
+        read_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 已读时间
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+      required:
+      - content
+      - created_at
+      - id
+      - is_read
+      - notification_type
+      - notification_type_display
+      - read_at
+      - target_object_id
+      - target_type
+      - target_url
+      - title
+    NotificationTypeEnum:
+      enum:
+      - review_result
+      - announcement
+      - comment_reply
+      - activity_status
+      - system
+      type: string
+      description: |-
+        * `review_result` - 审核结果
+        * `announcement` - 公告通知
+        * `comment_reply` - 评论回复
+        * `activity_status` - 活动状态
+        * `system` - 系统通知
+    PaginatedActivityListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityList'
+    PaginatedAdminActivityItemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminActivityItem'
+    PaginatedAdminContentItemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminContentItem'
+    PaginatedAdminUserListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminUserList'
+    PaginatedAlbumListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AlbumList'
+    PaginatedAnnouncementListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnnouncementList'
+    PaginatedAuditLogList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditLog'
+    PaginatedBirthdayClassmateList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BirthdayClassmate'
+    PaginatedBirthdayWishList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BirthdayWish'
+    PaginatedClassmateListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassmateList'
+    PaginatedCommentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedPostListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostList'
+    PaginatedReportList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Report'
+    PatchedActivityCreate:
+      type: object
+      properties:
+        title:
+          type: string
+          title: 标题
+          maxLength: 256
+        activity_type:
+          allOf:
+          - $ref: '#/components/schemas/ActivityTypeEnum'
+          title: 活动类型
+        description:
+          type: string
+          title: 活动说明
+        location:
+          type: string
+          title: 活动地点
+          maxLength: 256
+        start_time:
+          type: string
+          format: date-time
+          nullable: true
+          title: 开始时间
+        deadline:
+          type: string
+          format: date-time
+          nullable: true
+          title: 截止时间
+        max_participants:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: 人数上限
+        allow_guests:
+          type: boolean
+          title: 可带家属
+        contact_info:
+          type: string
+          title: 联系人信息
+          maxLength: 256
+        is_multi_choice:
+          type: boolean
+          title: 允许多选
+        show_voter_names:
+          type: boolean
+          title: 展示投票参与人
+        allow_vote_change:
+          type: boolean
+          title: 允许修改投票
+        vote_options:
+          type: array
+          items:
+            type: string
+          writeOnly: true
+          description: 投票选项文本列表（仅投票活动）
+    PatchedAdminUserUpdate:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        account_status:
+          $ref: '#/components/schemas/AccountStatusEnum'
+    PatchedAlbumCreateUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          title: 标题
+          maxLength: 256
+        description:
+          type: string
+          title: 说明
+        category:
+          allOf:
+          - $ref: '#/components/schemas/AlbumCategoryEnum'
+          title: 分类
+        activity:
+          type: integer
+          nullable: true
+          title: 关联活动
+    PatchedAnnouncementWrite:
+      type: object
+      properties:
+        title:
+          type: string
+          title: 标题
+          maxLength: 256
+        content:
+          type: string
+          title: 内容
+        is_pinned:
+          type: boolean
+          title: 置顶
+        require_read_confirm:
+          type: boolean
+          title: 需要已读确认
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: 过期时间
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ContentStatusEnum'
+          title: 状态
+    PatchedPostCreate:
+      type: object
+      description: Create or update a post with optional local image uploads.
+      properties:
+        content:
+          type: string
+          title: 内容
+        category:
+          allOf:
+          - $ref: '#/components/schemas/PostCategoryEnum'
+          title: 分类
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          title: 展示身份
+    PatchedProfile:
+      type: object
+      description: Full profile for the owner to view and edit.
+      properties:
+        real_name:
+          type: string
+          readOnly: true
+        nickname:
+          type: string
+        email:
+          type: string
+          format: email
+          readOnly: true
+        avatar_url:
+          type: string
+          format: uri
+          title: 头像链接
+          maxLength: 512
+        avatar_visible:
+          type: boolean
+          title: 头像公开展示
+        real_name_visible:
+          type: boolean
+          title: 真实姓名公开展示
+        city:
+          type: string
+          title: 当前城市
+          maxLength: 64
+        occupation:
+          type: string
+          title: 职业或行业
+          maxLength: 128
+        bio:
+          type: string
+          title: 个人简介
+        birthday_month:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: 生日月份
+        show_birthday:
+          type: boolean
+          title: 在生日板块展示生日月份
+        phone:
+          type: string
+          title: 手机号
+          maxLength: 32
+        phone_visibility:
+          allOf:
+          - $ref: '#/components/schemas/ContactVisibilityEnum'
+          title: 手机号可见范围
+        wechat:
+          type: string
+          title: 微信号
+          maxLength: 64
+        wechat_visibility:
+          allOf:
+          - $ref: '#/components/schemas/ContactVisibilityEnum'
+          title: 微信号可见范围
+        email_visibility:
+          allOf:
+          - $ref: '#/components/schemas/ContactVisibilityEnum'
+          title: 邮箱可见范围
+        contact_visible_to:
+          type: array
+          items:
+            type: integer
+            title: 指定可见的同学
+          title: 指定可见的同学
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 更新时间
+    PhotoComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author_id:
+          type: string
+          format: uuid
+          readOnly: true
+        author_real_name:
+          type: string
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          title: 内容
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          title: 展示身份
+        parent:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: 所属一级评论
+        replies:
+          type: array
+          items: {}
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+      required:
+      - author_id
+      - author_real_name
+      - content
+      - created_at
+      - display_name
+      - id
+      - parent
+      - replies
+    PhotoCommentCreate:
+      type: object
+      properties:
+        content:
+          type: string
+          title: 内容
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          title: 展示身份
+      required:
+      - content
+    PhotoDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        album:
+          type: integer
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        caption:
+          type: string
+          readOnly: true
+          title: 图片说明
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          readOnly: true
+          title: 展示身份
+        image_url:
+          type: string
+          readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 上传时间
+        comments:
+          type: array
+          items: {}
+          readOnly: true
+      required:
+      - album
+      - caption
+      - comment_count
+      - comments
+      - created_at
+      - display_mode
+      - display_name
+      - id
+      - image_url
+    PhotoUpload:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+        caption:
+          type: string
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          default: real_name
+      required:
+      - image
+    PinToggle:
+      type: object
+      description: Toggle pin status.
+      properties:
+        pin:
+          type: boolean
+      required:
+      - pin
+    PostCategoryEnum:
+      enum:
+      - life
+      - old_photos
+      - reunion
+      - teacher
+      - work_city
+      - family
+      - help
+      - chat
+      type: string
+      description: |-
+        * `life` - 生活近况
+        * `old_photos` - 老照片
+        * `reunion` - 同学聚会
+        * `teacher` - 老师相关
+        * `work_city` - 工作与城市
+        * `family` - 家庭与成长
+        * `help` - 求助与互助
+        * `chat` - 闲聊
+    PostCreate:
+      type: object
+      description: Create or update a post with optional local image uploads.
+      properties:
+        content:
+          type: string
+          title: 内容
+        category:
+          allOf:
+          - $ref: '#/components/schemas/PostCategoryEnum'
+          title: 分类
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          title: 展示身份
+      required:
+      - content
+    PostDetail:
+      type: object
+      description: Full post detail with author info for the author or admin.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author_id:
+          type: string
+          format: uuid
+          readOnly: true
+        author_real_name:
+          type: string
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          title: 内容
+        images:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/PostCategoryEnum'
+          title: 分类
+        category_display:
+          type: string
+          readOnly: true
+        display_mode:
+          allOf:
+          - $ref: '#/components/schemas/DisplayModeEnum'
+          title: 展示身份
+        is_pinned:
+          type: boolean
+          readOnly: true
+          title: 置顶
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 更新时间
+      required:
+      - author_id
+      - author_real_name
+      - category_display
+      - content
+      - created_at
+      - display_name
+      - id
+      - images
+      - is_pinned
+      - updated_at
+    PostList:
+      type: object
+      description: Post item for the feed list.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        display_name:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          readOnly: true
+          title: 内容
+        images:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/PostCategoryEnum'
+          readOnly: true
+          title: 分类
+        category_display:
+          type: string
+          readOnly: true
+        is_pinned:
+          type: boolean
+          readOnly: true
+          title: 置顶
+        comment_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 更新时间
+      required:
+      - category
+      - category_display
+      - comment_count
+      - content
+      - created_at
+      - display_name
+      - id
+      - images
+      - is_pinned
+      - updated_at
+    Profile:
+      type: object
+      description: Full profile for the owner to view and edit.
+      properties:
+        real_name:
+          type: string
+          readOnly: true
+        nickname:
+          type: string
+        email:
+          type: string
+          format: email
+          readOnly: true
+        avatar_url:
+          type: string
+          format: uri
+          title: 头像链接
+          maxLength: 512
+        avatar_visible:
+          type: boolean
+          title: 头像公开展示
+        real_name_visible:
+          type: boolean
+          title: 真实姓名公开展示
+        city:
+          type: string
+          title: 当前城市
+          maxLength: 64
+        occupation:
+          type: string
+          title: 职业或行业
+          maxLength: 128
+        bio:
+          type: string
+          title: 个人简介
+        birthday_month:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+          title: 生日月份
+        show_birthday:
+          type: boolean
+          title: 在生日板块展示生日月份
+        phone:
+          type: string
+          title: 手机号
+          maxLength: 32
+        phone_visibility:
+          allOf:
+          - $ref: '#/components/schemas/ContactVisibilityEnum'
+          title: 手机号可见范围
+        wechat:
+          type: string
+          title: 微信号
+          maxLength: 64
+        wechat_visibility:
+          allOf:
+          - $ref: '#/components/schemas/ContactVisibilityEnum'
+          title: 微信号可见范围
+        email_visibility:
+          allOf:
+          - $ref: '#/components/schemas/ContactVisibilityEnum'
+          title: 邮箱可见范围
+        contact_visible_to:
+          type: array
+          items:
+            type: integer
+            title: 指定可见的同学
+          title: 指定可见的同学
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 更新时间
+      required:
+      - created_at
+      - email
+      - nickname
+      - real_name
+      - updated_at
+    RealtimeEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        type:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+          title: 目标类型
+        target_id:
+          type: string
+          readOnly: true
+          title: 目标 ID
+        payload:
+          readOnly: true
+          title: 事件载荷
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 创建时间
+      required:
+      - created_at
+      - id
+      - payload
+      - target_id
+      - target_type
+      - type
+    ReasonEnum:
+      enum:
+      - privacy
+      - false_info
+      - abuse
+      - ad
+      - fraud
+      - illegal
+      - copyright
+      - other
+      type: string
+      description: |-
+        * `privacy` - 涉及隐私
+        * `false_info` - 内容不实
+        * `abuse` - 攻击辱骂
+        * `ad` - 广告推广
+        * `fraud` - 诈骗或诱导转账
+        * `illegal` - 违法违规
+        * `copyright` - 侵犯肖像权或著作权
+        * `other` - 其他原因
+    Register:
+      type: object
+      description: Create a pending user registration.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        account_id:
+          type: string
+          format: uuid
+          readOnly: true
+          title: 账号唯一标识
+        email:
+          type: string
+          format: email
+          title: 邮箱
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+        password_confirm:
+          type: string
+          writeOnly: true
+        real_name:
+          type: string
+          title: 真实姓名
+          maxLength: 64
+        high_school:
+          type: string
+          title: 高三所在学校
+          maxLength: 128
+        high_school_class:
+          type: string
+          title: 高三所在班级
+          maxLength: 128
+        nickname:
+          type: string
+          title: 外号
+          maxLength: 64
+        extra_info:
+          type: string
+          title: 其它信息
+        review_status:
+          allOf:
+          - $ref: '#/components/schemas/ReviewStatusEnum'
+          readOnly: true
+          title: 审核状态
+      required:
+      - account_id
+      - email
+      - high_school
+      - high_school_class
+      - id
+      - password
+      - password_confirm
+      - real_name
+      - review_status
+    Report:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reporter_name:
+          type: string
+          readOnly: true
+        target_type:
+          type: string
+          readOnly: true
+        object_id:
+          type: integer
+          readOnly: true
+          title: 对象 ID
+        target_label:
+          type: string
+          readOnly: true
+        reason:
+          allOf:
+          - $ref: '#/components/schemas/ReasonEnum'
+          readOnly: true
+          title: 举报原因
+        reason_display:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+          title: 补充说明
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ReportStatusEnum'
+          readOnly: true
+          title: 状态
+        status_display:
+          type: string
+          readOnly: true
+        handled_by_name:
+          type: string
+          readOnly: true
+        handled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: 处理时间
+        handle_note:
+          type: string
+          readOnly: true
+          title: 处理说明
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: 举报时间
+      required:
+      - created_at
+      - description
+      - handle_note
+      - handled_at
+      - handled_by_name
+      - id
+      - object_id
+      - reason
+      - reason_display
+      - reporter_name
+      - status
+      - status_display
+      - target_label
+      - target_type
+    ReportCreate:
+      type: object
+      properties:
+        target_type:
+          $ref: '#/components/schemas/TargetTypeEnum'
+        object_id:
+          type: integer
+          minimum: 1
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        description:
+          type: string
+      required:
+      - object_id
+      - reason
+      - target_type
+    ReportHandle:
+      type: object
+      properties:
+        action_type:
+          $ref: '#/components/schemas/ActionTypeEnum'
+        reason:
+          type: string
+      required:
+      - action_type
+    ReportStatusEnum:
+      enum:
+      - pending
+      - processing
+      - resolved
+      - ignored
+      type: string
+      description: |-
+        * `pending` - 待处理
+        * `processing` - 处理中
+        * `resolved` - 已处理
+        * `ignored` - 已忽略
+    ReviewAction:
+      type: object
+      description: Validate an admin review action.
+      properties:
+        action:
+          $ref: '#/components/schemas/ReviewActionActionEnum'
+        review_note:
+          type: string
+        review_message:
+          type: string
+      required:
+      - action
+    ReviewActionActionEnum:
+      enum:
+      - approve
+      - reject
+      - need_more_info
+      type: string
+      description: |-
+        * `approve` - 审核通过
+        * `reject` - 审核拒绝
+        * `need_more_info` - 需补充资料
+    ReviewStatusEnum:
+      enum:
+      - pending
+      - approved
+      - rejected
+      - need_more_info
+      type: string
+      description: |-
+        * `pending` - 待审核
+        * `approved` - 审核通过
+        * `rejected` - 审核拒绝
+        * `need_more_info` - 需补充资料
+    RoleEnum:
+      enum:
+      - classmate
+      - moderator
+      - super_admin
+      type: string
+      description: |-
+        * `classmate` - 普通同学
+        * `moderator` - 管理会员
+        * `super_admin` - 超级管理员
+    Signup:
+      type: object
+      properties:
+        participant_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: 参加人数
+        bring_guests:
+          type: boolean
+          title: 带家属
+        note:
+          type: string
+          title: 备注
+          maxLength: 256
+    TargetTypeEnum:
+      enum:
+      - post
+      - comment
+      - photo
+      - photo_comment
+      - activity
+      - birthday_wish
+      type: string
+      description: |-
+        * `post` - post
+        * `comment` - comment
+        * `photo` - photo
+        * `photo_comment` - photo_comment
+        * `activity` - activity
+        * `birthday_wish` - birthday_wish
+    TokenObtainPair:
+      type: object
+      properties:
+        email:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - email
+      - password
+      - refresh
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - access
+      - refresh
+    Vote:
+      type: object
+      properties:
+        option_ids:
+          type: array
+          items:
+            type: integer
+          minItems: 1
+      required:
+      - option_ids
+    VoteOption:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          title: 选项
+          maxLength: 256
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: 排序
+      required:
+      - id
+      - text
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
