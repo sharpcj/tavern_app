@@ -6,6 +6,13 @@ import '../../features/auth/application/auth_notifier.dart';
 import '../../features/activities/presentation/activity_create_page.dart';
 import '../../features/activities/presentation/activity_detail_page.dart';
 import '../../features/activities/presentation/activity_list_page.dart';
+import '../../features/admin/presentation/admin_activities_page.dart';
+import '../../features/admin/presentation/admin_audit_logs_page.dart';
+import '../../features/admin/presentation/admin_contents_page.dart';
+import '../../features/admin/presentation/admin_layout.dart';
+import '../../features/admin/presentation/admin_reports_page.dart';
+import '../../features/admin/presentation/admin_review_page.dart';
+import '../../features/admin/presentation/admin_users_page.dart';
 import '../../features/albums/presentation/album_create_page.dart';
 import '../../features/albums/presentation/album_detail_page.dart';
 import '../../features/albums/presentation/album_list_page.dart';
@@ -184,12 +191,36 @@ final goRouterProvider = Provider<GoRouter>((ref) {
 
       // 管理区
       GoRoute(path: AppRoutes.admin, name: 'admin', redirect: (c, s) => AppRoutes.adminUsers),
-      GoRoute(path: AppRoutes.adminUsers, name: 'admin-users', builder: (c, s) => const PlaceholderPage(title: '用户管理')),
-      GoRoute(path: AppRoutes.adminReview, name: 'admin-review', builder: (c, s) => const PlaceholderPage(title: '用户审核')),
-      GoRoute(path: AppRoutes.adminContents, name: 'admin-contents', builder: (c, s) => const PlaceholderPage(title: '内容管理')),
-      GoRoute(path: AppRoutes.adminActivities, name: 'admin-activities', builder: (c, s) => const PlaceholderPage(title: '活动管理')),
-      GoRoute(path: AppRoutes.adminReports, name: 'admin-reports', builder: (c, s) => const PlaceholderPage(title: '举报处理')),
-      GoRoute(path: AppRoutes.adminAuditLogs, name: 'admin-audit-logs', builder: (c, s) => const PlaceholderPage(title: '操作日志')),
+      GoRoute(
+        path: AppRoutes.adminUsers,
+        name: 'admin-users',
+        builder: (c, s) => const AdminLayout(child: AdminUsersPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.adminReview,
+        name: 'admin-review',
+        builder: (c, s) => const AdminLayout(child: AdminReviewPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.adminContents,
+        name: 'admin-contents',
+        builder: (c, s) => const AdminLayout(child: AdminContentsPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.adminActivities,
+        name: 'admin-activities',
+        builder: (c, s) => const AdminLayout(child: AdminActivitiesPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.adminReports,
+        name: 'admin-reports',
+        builder: (c, s) => const AdminLayout(child: AdminReportsPage()),
+      ),
+      GoRoute(
+        path: AppRoutes.adminAuditLogs,
+        name: 'admin-audit-logs',
+        builder: (c, s) => const AdminLayout(child: AdminAuditLogsPage()),
+      ),
     ],
     errorBuilder: (c, s) => const PlaceholderPage(title: '页面不存在'),
   );
