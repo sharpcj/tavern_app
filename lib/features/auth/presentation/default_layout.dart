@@ -41,7 +41,6 @@ class _DefaultLayoutState extends ConsumerState<DefaultLayout> {
   @override
   void initState() {
     super.initState();
-    _syncTabFromRoute();
     _loadUnread();
     _loadAvatar();
     _sub = ref.listenManual(realtimeEventStreamProvider, (prev, next) {
@@ -52,6 +51,12 @@ class _DefaultLayoutState extends ConsumerState<DefaultLayout> {
         _loadUnread();
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncTabFromRoute();
   }
 
   @override
