@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>需要访问相册以选择头像、动态图片和照片上传。</string>
+	<key>NSCameraUsageDescription</key>
+	<string>需要使用相机以拍摄并上传照片。</string>
 </dict>
 </plist>

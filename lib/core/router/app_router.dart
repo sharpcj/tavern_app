@@ -1,0 +1,145 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../features/auth/application/auth_notifier.dart';
+import '../../shared/widgets/placeholder_page.dart';
+import 'app_routes.dart';
+
+/// 把 Riverpod 的 auth 状态变化转成 Listenable，驱动 go_router 重新评估守卫。
+class _AuthRefreshNotifier extends ChangeNotifier {
+  _AuthRefreshNotifier(this._ref) {
+    _sub = _ref.listen<AuthState>(authProvider, (_, __) => notifyListeners());
+  }
+  final Ref _ref;
+  late final ProviderSubscription<AuthState> _sub;
+
+  @override
+  void dispose() {
+    _sub.close();
+    super.dispose();
+  }
+}
+
+/// 仅游客可访问。
+const _guestOnlyPaths = <String>[AppRoutes.login, AppRoutes.register];
+
+/// 无需登录。
+const _publicPaths = <String>[
+  AppRoutes.splash,
+  AppRoutes.login,
+  AppRoutes.register,
+  AppRoutes.communityConvention,
+];
+
+bool _requiresModerator(String location) {
+  if (location == AppRoutes.announcementCreate) return true;
+  if (location.startsWith('/admin')) return true;
+  return false;
+}
+
+final goRouterProvider = Provider<GoRouter>((ref) {
+  final refresh = _AuthRefreshNotifier(ref);
+  ref.onDispose(refresh.dispose);
+
+  return GoRouter(
+    initialLocation: AppRoutes.splash,
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final auth = ref.read(authProvider);
+      final loc = state.matchedLocation;
+
+      final isAuthenticated = auth.isAuthenticated;
+      final user = auth.currentUser;
+      final approvedAndNormal = auth.canAccessInternal;
+
+      final isPublic = _publicPaths.contains(loc);
+      final isGuestOnly = _guestOnlyPaths.contains(loc);
+
+      // 规则 1：仅游客页且已登录 → approved+normal 去 home，否则去 review-status。
+      if (isGuestOnly && isAuthenticated) {
+        return approvedAndNormal ? AppRoutes.home : AppRoutes.reviewStatus;
+      }
+
+      // 规则 2：无需登录页放行（splash/convention 等）。
+      if (isPublic) return null;
+
+      // review-status 页本身：需登录即可停留。
+      if (loc == AppRoutes.reviewStatus) {
+        if (!isAuthenticated) {
+          return '${AppRoutes.login}?redirect=${Uri.encodeComponent(loc)}';
+        }
+        return null;
+      }
+
+      // 规则 3：未登录 → login，带 redirect。
+      if (!isAuthenticated) {
+        return '${AppRoutes.login}?redirect=${Uri.encodeComponent(loc)}';
+      }
+
+      // 已登录但用户尚未加载：放行，待加载完成后 refreshListenable 会重新评估。
+      if (user == null) return null;
+
+      // 规则 4：banned 强制停审核状态页。
+      if (auth.isAccountBanned) {
+        return loc == AppRoutes.reviewStatus ? null : AppRoutes.reviewStatus;
+      }
+
+      // 规则 5：未审核通过强制停审核状态页。
+      if (!auth.isReviewApproved) {
+        return loc == AppRoutes.reviewStatus ? null : AppRoutes.reviewStatus;
+      }
+
+      // 规则 6：restricted 退回审核状态页。
+      if (auth.isAccountRestricted) {
+        return loc == AppRoutes.reviewStatus ? null : AppRoutes.reviewStatus;
+      }
+
+      // 规则 7：需管理权限但非 moderator+ → home。
+      if (_requiresModerator(loc) && !auth.isModeratorOrAbove) {
+        return AppRoutes.home;
+      }
+
+      // 规则 8：其余放行（含 _requiresApproved 的页面，此时已 approved+normal）。
+      return null;
+    },
+    routes: [
+      // 公共/游客
+      GoRoute(path: AppRoutes.splash, name: 'splash', builder: (c, s) => const PlaceholderPage(title: '开屏', showAppBar: false)),
+      GoRoute(path: AppRoutes.login, name: 'login', builder: (c, s) => const PlaceholderPage(title: '登录')),
+      GoRoute(path: AppRoutes.register, name: 'register', builder: (c, s) => const PlaceholderPage(title: '注册')),
+      GoRoute(path: AppRoutes.communityConvention, name: 'community-convention', builder: (c, s) => const PlaceholderPage(title: '社区公约')),
+      GoRoute(path: AppRoutes.reviewStatus, name: 'review-status', builder: (c, s) => const PlaceholderPage(title: '审核状态')),
+
+      // 普通用户区
+      GoRoute(path: AppRoutes.home, name: 'home', builder: (c, s) => const PlaceholderPage(title: '班级动态')),
+      GoRoute(path: AppRoutes.profileEdit, name: 'profile-edit', builder: (c, s) => const PlaceholderPage(title: '个人资料')),
+      GoRoute(path: AppRoutes.classmates, name: 'classmate-list', builder: (c, s) => const PlaceholderPage(title: '通讯录')),
+      GoRoute(path: AppRoutes.classmateDetail, name: 'classmate-detail', builder: (c, s) => const PlaceholderPage(title: '同学详情')),
+      GoRoute(path: AppRoutes.postCreate, name: 'post-create', builder: (c, s) => const PlaceholderPage(title: '发布动态')),
+      GoRoute(path: AppRoutes.postDetail, name: 'post-detail', builder: (c, s) => const PlaceholderPage(title: '动态详情')),
+      GoRoute(path: AppRoutes.activities, name: 'activity-list', builder: (c, s) => const PlaceholderPage(title: '班级活动')),
+      GoRoute(path: AppRoutes.activityCreate, name: 'activity-create', builder: (c, s) => const PlaceholderPage(title: '发起活动')),
+      GoRoute(path: AppRoutes.activityDetail, name: 'activity-detail', builder: (c, s) => const PlaceholderPage(title: '活动详情')),
+      GoRoute(path: AppRoutes.announcements, name: 'announcement-list', builder: (c, s) => const PlaceholderPage(title: '公告')),
+      GoRoute(path: AppRoutes.announcementCreate, name: 'announcement-create', builder: (c, s) => const PlaceholderPage(title: '发布公告')),
+      GoRoute(path: AppRoutes.announcementDetail, name: 'announcement-detail', builder: (c, s) => const PlaceholderPage(title: '公告详情')),
+      GoRoute(path: AppRoutes.albums, name: 'album-list', builder: (c, s) => const PlaceholderPage(title: '班级相册')),
+      GoRoute(path: AppRoutes.albumCreate, name: 'album-create', builder: (c, s) => const PlaceholderPage(title: '创建相册')),
+      GoRoute(path: AppRoutes.albumDetail, name: 'album-detail', builder: (c, s) => const PlaceholderPage(title: '相册详情')),
+      GoRoute(path: AppRoutes.photoDetail, name: 'photo-detail', builder: (c, s) => const PlaceholderPage(title: '照片详情')),
+      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', builder: (c, s) => const PlaceholderPage(title: '生日祝福')),
+      GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (c, s) => const PlaceholderPage(title: '通知中心')),
+
+      // 管理区
+      GoRoute(path: AppRoutes.admin, name: 'admin', redirect: (c, s) => AppRoutes.adminUsers),
+      GoRoute(path: AppRoutes.adminUsers, name: 'admin-users', builder: (c, s) => const PlaceholderPage(title: '用户管理')),
+      GoRoute(path: AppRoutes.adminReview, name: 'admin-review', builder: (c, s) => const PlaceholderPage(title: '用户审核')),
+      GoRoute(path: AppRoutes.adminContents, name: 'admin-contents', builder: (c, s) => const PlaceholderPage(title: '内容管理')),
+      GoRoute(path: AppRoutes.adminActivities, name: 'admin-activities', builder: (c, s) => const PlaceholderPage(title: '活动管理')),
+      GoRoute(path: AppRoutes.adminReports, name: 'admin-reports', builder: (c, s) => const PlaceholderPage(title: '举报处理')),
+      GoRoute(path: AppRoutes.adminAuditLogs, name: 'admin-audit-logs', builder: (c, s) => const PlaceholderPage(title: '操作日志')),
+    ],
+    errorBuilder: (c, s) => const PlaceholderPage(title: '页面不存在'),
+  );
+});
