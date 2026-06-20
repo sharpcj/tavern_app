@@ -6,6 +6,10 @@ import '../../features/auth/application/auth_notifier.dart';
 import '../../features/activities/presentation/activity_create_page.dart';
 import '../../features/activities/presentation/activity_detail_page.dart';
 import '../../features/activities/presentation/activity_list_page.dart';
+import '../../features/albums/presentation/album_create_page.dart';
+import '../../features/albums/presentation/album_detail_page.dart';
+import '../../features/albums/presentation/album_list_page.dart';
+import '../../features/albums/presentation/photo_detail_page.dart';
 import '../../features/announcements/presentation/announcement_create_page.dart';
 import '../../features/announcements/presentation/announcement_detail_page.dart';
 import '../../features/announcements/presentation/announcement_list_page.dart';
@@ -14,6 +18,8 @@ import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
 import '../../features/auth/presentation/review_status_page.dart';
 import '../../features/auth/presentation/splash_page.dart';
+import '../../features/birthdays/presentation/birthday_page.dart';
+import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/posts/presentation/post_create_page.dart';
 import '../../features/posts/presentation/post_detail_page.dart';
 import '../../features/posts/presentation/post_list_page.dart';
@@ -161,12 +167,20 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: 'announcement-detail',
         builder: (c, s) => AnnouncementDetailPage(announcementId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
       ),
-      GoRoute(path: AppRoutes.albums, name: 'album-list', builder: (c, s) => const PlaceholderPage(title: '班级相册')),
-      GoRoute(path: AppRoutes.albumCreate, name: 'album-create', builder: (c, s) => const PlaceholderPage(title: '创建相册')),
-      GoRoute(path: AppRoutes.albumDetail, name: 'album-detail', builder: (c, s) => const PlaceholderPage(title: '相册详情')),
-      GoRoute(path: AppRoutes.photoDetail, name: 'photo-detail', builder: (c, s) => const PlaceholderPage(title: '照片详情')),
-      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', builder: (c, s) => const PlaceholderPage(title: '生日祝福')),
-      GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (c, s) => const PlaceholderPage(title: '通知中心')),
+      GoRoute(path: AppRoutes.albums, name: 'album-list', builder: (c, s) => const AlbumListPage()),
+      GoRoute(path: AppRoutes.albumCreate, name: 'album-create', builder: (c, s) => const AlbumCreatePage()),
+      GoRoute(
+        path: AppRoutes.albumDetail,
+        name: 'album-detail',
+        builder: (c, s) => AlbumDetailPage(albumId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+      ),
+      GoRoute(
+        path: AppRoutes.photoDetail,
+        name: 'photo-detail',
+        builder: (c, s) => PhotoDetailPage(photoId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0),
+      ),
+      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', builder: (c, s) => const BirthdayPage()),
+      GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (c, s) => const NotificationsPage()),
 
       // 管理区
       GoRoute(path: AppRoutes.admin, name: 'admin', redirect: (c, s) => AppRoutes.adminUsers),
