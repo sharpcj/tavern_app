@@ -131,7 +131,7 @@ class _DefaultLayoutState extends ConsumerState<DefaultLayout> {
               _meItem(Icons.campaign_outlined, '公告', () { Navigator.pop(context); context.push(AppRoutes.announcements); }),
               _meItem(Icons.notifications_outlined, '系统通知', () { Navigator.pop(context); context.push(AppRoutes.notifications); }, badge: _unreadCount),
               _meItem(Icons.edit_outlined, '编辑个人资料', () { Navigator.pop(context); context.push(AppRoutes.profileEdit); }),
-              if (isMod) _meItem(Icons.admin_panel_settings_outlined, '管理后台', () { Navigator.pop(context); context.go(AppRoutes.adminUsers); }),
+              if (isMod) _meItem(Icons.admin_panel_settings_outlined, '管理后台', () { Navigator.pop(context); context.go(AppRoutes.admin); }),
               const Divider(height: 1),
               _meItem(Icons.logout, '退出登录', () async {
                 Navigator.pop(context);
@@ -208,7 +208,7 @@ class _DefaultLayoutState extends ConsumerState<DefaultLayout> {
           _meItem(Icons.campaign_outlined, '公告', () => context.push(AppRoutes.announcements)),
           _meItem(Icons.notifications_outlined, '系统通知', () { context.push(AppRoutes.notifications); _loadUnread(); }, badge: _unreadCount),
           _meItem(Icons.edit_outlined, '编辑个人资料', () => context.push(AppRoutes.profileEdit)),
-          if (isMod) _meItem(Icons.admin_panel_settings_outlined, '管理后台', () => context.go(AppRoutes.adminUsers)),
+          if (isMod) _meItem(Icons.admin_panel_settings_outlined, '管理后台', () => context.go(AppRoutes.admin)),
           const Divider(height: 1),
           _meItem(Icons.logout, '退出登录', () async {
             await ref.read(authProvider.notifier).logout();

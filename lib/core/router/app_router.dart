@@ -191,7 +191,16 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (c, s) => const DefaultLayout(child: NotificationsPage())),
 
       // 管理区
-      GoRoute(path: AppRoutes.admin, name: 'admin', redirect: (c, s) => AppRoutes.adminUsers),
+      GoRoute(
+        path: AppRoutes.admin,
+        name: 'admin',
+        redirect: (c, s) {
+          // 用户管理/审核/操作日志仅超级管理员可见；普通管理会员落到“内容管理”，
+          // 否则会停在 tab 条里根本没有、且无权访问的“用户管理”页，导致页面错乱。
+          final isSuperAdmin = ref.read(authProvider).role == 'super_admin';
+          return isSuperAdmin ? AppRoutes.adminUsers : AppRoutes.adminContents;
+        },
+      ),
       GoRoute(
         path: AppRoutes.adminUsers,
         name: 'admin-users',

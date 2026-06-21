@@ -6,7 +6,6 @@ import '../../../shared/widgets/app_snackbar.dart';
 import '../application/admin_providers.dart';
 import '../data/admin_models.dart';
 
-/// 用户管理页（对齐 Web AdminUsersPage）。
 class AdminUsersPage extends ConsumerStatefulWidget {
   const AdminUsersPage({super.key});
   @override
@@ -52,19 +51,32 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
   }
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    const Padding(padding: EdgeInsets.all(16), child: Text('用户管理', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
-    Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Row(children: [
-      Expanded(child: DropdownButtonFormField<String>(initialValue: _status.isEmpty ? null : _status, items: const [DropdownMenuItem(value: '', child: Text('全部状态')), DropdownMenuItem(value: 'normal', child: Text('正常')), DropdownMenuItem(value: 'restricted', child: Text('已限制')), DropdownMenuItem(value: 'banned', child: Text('已封禁'))], onChanged: (v) { _status = v ?? ''; _load(); }, decoration: const InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)))),
-      const SizedBox(width: 8),
-      Expanded(child: DropdownButtonFormField<String>(initialValue: _role.isEmpty ? null : _role, items: const [DropdownMenuItem(value: '', child: Text('全部角色')), DropdownMenuItem(value: 'classmate', child: Text('普通同学')), DropdownMenuItem(value: 'moderator', child: Text('管理会员')), DropdownMenuItem(value: 'super_admin', child: Text('超级管理员'))], onChanged: (v) { _role = v ?? ''; _load(); }, decoration: const InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)))),
-    ])),
-    if (_loading) const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
-    ..._users.map((u) => _card(u, context)),
-  ]));
+  Widget build(BuildContext context) {
+    return Column(children: [
+        const Padding(padding: EdgeInsets.fromLTRB(16, 16, 16, 4), child: Align(alignment: Alignment.centerLeft, child: Text('用户管理', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)))),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+          child: Row(children: [
+            Expanded(child: DropdownButtonFormField<String>(initialValue: _status.isEmpty ? null : _status, items: const [DropdownMenuItem(value: '', child: Text('全部状态')), DropdownMenuItem(value: 'normal', child: Text('正常')), DropdownMenuItem(value: 'restricted', child: Text('已限制')), DropdownMenuItem(value: 'banned', child: Text('已封禁'))], onChanged: (v) { _status = v ?? ''; _load(); }, decoration: const InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)))),
+            const SizedBox(width: 8),
+            Expanded(child: DropdownButtonFormField<String>(initialValue: _role.isEmpty ? null : _role, items: const [DropdownMenuItem(value: '', child: Text('全部角色')), DropdownMenuItem(value: 'classmate', child: Text('普通同学')), DropdownMenuItem(value: 'moderator', child: Text('管理会员')), DropdownMenuItem(value: 'super_admin', child: Text('超级管理员'))], onChanged: (v) { _role = v ?? ''; _load(); }, decoration: const InputDecoration(isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8)))),
+          ]),
+        ),
+        if (_loading)
+          const Expanded(child: Center(child: CircularProgressIndicator()))
+        else
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
+              itemCount: _users.length,
+              itemBuilder: (_, i) => _card(_users[i]),
+            ),
+          ),
+      ]);
+  }
 
-  Widget _card(AdminUser u, BuildContext ctx) => Container(
-    margin: const EdgeInsets.fromLTRB(16, 0, 16, 10), padding: const EdgeInsets.all(14),
+  Widget _card(AdminUser u) => Container(
+    margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: AppColors.cardBackground, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [Text(u.realName, style: const TextStyle(fontWeight: FontWeight.w600)), const Spacer(), _t(u.roleDisplay, AppColors.primary), const SizedBox(width: 6), _t(u.accountStatusDisplay, u.accountStatus == 'normal' ? AppColors.success : u.accountStatus == 'banned' ? AppColors.danger : AppColors.warning)]),

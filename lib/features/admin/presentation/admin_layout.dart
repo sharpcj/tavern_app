@@ -7,6 +7,10 @@ import '../../../core/theme/app_theme.dart';
 import '../../auth/application/auth_notifier.dart';
 
 /// 管理后台区布局（对齐 Web AdminLayout）。
+///
+/// 提供唯一的导航壳：桌面侧栏 / 手机顶部 tabs，并由本壳统一提供 Scaffold
+/// 与内容区安全区。子页面只返回纯内容（不要再套 Scaffold / AppBar），
+/// 否则会与本壳的导航条叠成双栏。
 class AdminLayout extends ConsumerWidget {
   const AdminLayout({super.key, required this.child});
   final Widget child;
@@ -55,15 +59,17 @@ class _DesktopSide extends StatelessWidget {
           width: 200,
           child: Container(
             color: AppColors.adminSidebar,
-            child: Column(children: [
-              const Padding(padding: EdgeInsets.all(16), child: Text('管理后台', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white))),
-              ...items.map((m) => _SideItem(m.path, m.label)),
-              const Spacer(),
-              Padding(padding: const EdgeInsets.all(16), child: TextButton(onPressed: () => context.go(AppRoutes.home), child: const Text('← 返回前台', style: TextStyle(color: Colors.white70)))),
-            ]),
+            child: SafeArea(
+              child: Column(children: [
+                const Padding(padding: EdgeInsets.all(16), child: Text('管理后台', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white))),
+                ...items.map((m) => _SideItem(m.path, m.label)),
+                const Spacer(),
+                Padding(padding: const EdgeInsets.all(16), child: TextButton(onPressed: () => context.go(AppRoutes.home), child: const Text('← 返回前台', style: TextStyle(color: Colors.white70)))),
+              ]),
+            ),
           ),
         ),
-        Expanded(child: Container(color: AppColors.adminContent, child: SafeArea(child: child))),
+        Expanded(child: SafeArea(left: false, child: child)),
       ]);
 }
 
@@ -94,17 +100,21 @@ class _MobileTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: AppColors.border))),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(children: [
-              TextButton(onPressed: () => context.go(AppRoutes.home), child: const Text('← 前台', style: TextStyle(fontSize: 13))),
-              ...items.map((m) => TextButton(onPressed: () => context.go(m.path), child: Text(m.label, style: const TextStyle(fontSize: 13)))),
-            ]),
+        SafeArea(
+          bottom: false,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            decoration: const BoxDecoration(color: Colors.white, border: Border(bottom: BorderSide(color: AppColors.border))),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                TextButton(onPressed: () => context.go(AppRoutes.home), child: const Text('← 前台', style: TextStyle(fontSize: 13))),
+                ...items.map((m) => TextButton(onPressed: () => context.go(m.path), child: Text(m.label, style: const TextStyle(fontSize: 13)))),
+              ]),
+            ),
           ),
         ),
-        Expanded(child: Container(color: AppColors.adminContent, child: SafeArea(child: child))),
+        Expanded(child: SafeArea(top: false, child: child)),
       ]);
 }
