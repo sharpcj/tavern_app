@@ -118,7 +118,7 @@ flutter build ios        # iOS（需 macOS + Xcode）
 | 配置 | 说明 | 默认值 |
 | --- | --- | --- |
 | `API_BASE_URL` | 后端地址，含 `/api` 后缀 | `http://10.0.2.2:8000/api`（仅兜底） |
-| `SPLASH_TITLE` | 开屏标题文案 | 松滋一中2010届高三4班社区 |
+| `SPLASH_TITLE` | 开屏标题文案 | xx中学xx届xx班社区 |
 
 其余如超时、分页大小、实时刷新轮询间隔等也在该文件中定义。
 
