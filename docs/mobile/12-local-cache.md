@@ -214,3 +214,42 @@ KV 缓存接入（SharedPreferences）：未读通知数写 KV，key 为 `notifi
 
 - 配置读写：设置 themeMode → 杀进程重启 → 仍是上次设置值（验证持久化）。
 - 命名空间隔离：登出清理只动 `tavern_kv_<accountId>_` 前缀，`tavern_cfg_` 与 `tavern_realtime_` 不受影响（配置和系统状态跨账号保留）。
+
+# 十三、离线登录态（让缓存真正可达）
+
+## 13.1 问题
+
+前面的内容缓存只有在「进得了内容页」的前提下才有意义。但原启动鉴权流程是纯在线的：`bootstrap()` 在持有 token 时无条件调 `/auth/me/`，离线时该请求抛网络错误，旧逻辑的兜底是「失败即 `clearAuth()`」——结果离线启动等于被强制登出、踢回登录页，前面做的所有内容缓存都看不到。
+
+根因有两点：一是没有缓存「当前用户是谁」的信息，离线无从恢复登录态；二是 `loadCurrentUser` 没区分「网络断了」和「认证真失效（token 过期/被封）」，把断网也当成登出信号。
+
+## 13.2 方案
+
+登录态由「token + 当前用户快照」两部分构成，分别落在合适的存储：
+
+- token（access/refresh）：继续留 `flutter_secure_storage`，不变。
+- 当前用户快照（CurrentUser JSON，含 email 等 PII）：同样写 `flutter_secure_storage`（key `tavern_current_user`）。不进 SharedPreferences（明文红线），也不进 Drift 加密层——因为启动早期账号上下文尚未建立、Drift 缓存按 accountId 隔离反而不便，而「我是谁」本就属于凭证范畴，与 token 同层最自然。
+
+启动与刷新流程改为离线友好：
+
+1. `bootstrap()`：有 token 时先 `_restoreCachedUser()` 用本地快照立即恢复登录态（离线也能马上拿到账号状态进内容页），再后台 `loadCurrentUser()` 在线刷新。
+2. `loadCurrentUser()` 成功：刷新状态并 `_persistUser()` 回写最新快照。
+3. `loadCurrentUser()` 失败，区分错误类型（用项目既有 `asApiException(e).isNetworkError` 判断，即 `statusCode==null` 的断网/超时）：
+   - 网络错误且仍持有 token：保留 token 与缓存快照，仅标记 `userLoaded=true` 放行，不登出；
+   - 真正认证失效（401 刷新失败时 dio 拦截器已清 token；或非网络类错误且无 token）：`clearAuth()`。
+4. `clearAuth()` / `TokenStorage.clear()`：一并清除用户快照，避免残留。
+
+## 13.3 账号状态的取舍（方案 A）
+
+离线时账号的审核/封禁状态用的是「上次在线」的缓存快照。若用户在服务端被改为 banned/restricted，离线启动仍会用旧的 normal 状态放行进 home；等恢复网络后台 `me()` 刷新会拿到新状态并由路由守卫自动纠正（踢回审核页）。这是离线缓存的固有取舍，取「体验优先」：离线最多看到自己上次缓存的内容，联网即失效，风险可接受。
+
+## 13.4 安全边界
+
+- 用户快照含 PII，必须走 secure_storage，绝不写明文 prefs；登出/失效随 token 一起清除。
+- 断网不再触发登出，但 401（token 真失效）仍会清空登录态——靠 `isNetworkError`（`statusCode==null`）与 401（`statusCode!=null`）天然区分，互不误伤。
+
+## 13.5 验证
+
+- 登录成功后杀进程、开飞行模式重启 → 不进登录页，直接进 home，列表/详情显示上次缓存内容。
+- 在线登出 → 重启仍要求登录（快照已清）。
+- token 真过期（在线 401 刷新失败）→ 正常踢回登录页（不被误判为网络错误）。

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/cache/cache_providers.dart';
@@ -90,10 +92,16 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final Future<void> Function(String accountId)? _onClearUserCache;
 
   /// 应用启动时调用：读取本地 token，决定是否已认证并尝试加载当前用户。
+  ///
+  /// 离线/弱网友好：有 token 时先用本地缓存的用户快照恢复登录态（让无网络也能进入内容页），
+  /// 再后台调 /auth/me/ 刷新；刷新失败若是网络错误则保留缓存登录态，不强制登出。
   Future<void> bootstrap() async {
     final hasAccess = await _tokenStorage.hasAccess;
     state = state.copyWith(isAuthenticated: hasAccess);
     if (hasAccess) {
+      // 先用缓存的用户快照恢复（离线也能立刻拿到账号状态进入内容页）。
+      await _restoreCachedUser();
+      // 再尝试在线刷新（网络错误时不会清空已恢复的登录态）。
       await loadCurrentUser();
     }
   }
@@ -111,26 +119,68 @@ class AuthNotifier extends StateNotifier<AuthState> {
     }
   }
 
-  /// 加载当前用户。容错逻辑（复刻 Web）：
-  /// 先调 /auth/me/；失败则尝试 refresh；refresh 成功再调一次 /auth/me/；仍失败则 clearAuth。
+  /// 加载当前用户。容错逻辑（复刻 Web + 离线增强）：
+  /// 先调 /auth/me/；成功则刷新状态并缓存用户快照。
+  /// 失败时区分错误类型：
+  ///   - 网络错误（断网/超时，无后端响应）：保留 token 与已缓存的用户快照，不强制登出，
+  ///     允许用户基于本地缓存继续使用，待恢复网络后自然刷新。
+  ///   - 认证失效（token 已被拦截器清空 / 非网络类错误且无 token）：clearAuth。
   Future<void> loadCurrentUser() async {
     try {
       final user = await _repository.me();
       state = state.copyWith(currentUser: user, userLoaded: true, isAuthenticated: true);
-    } catch (_) {
-      // dio 拦截器已处理 401 刷新；走到这里说明刷新也失败或其它错误。
+      await _persistUser(user);
+    } catch (err) {
+      Object lastError = err;
       // 二次兜底：若仍持有 token 再试一次（拦截器刷新过 access 的场景）。
       try {
         final hasAccess = await _tokenStorage.hasAccess;
         if (hasAccess) {
           final user = await _repository.me();
           state = state.copyWith(currentUser: user, userLoaded: true, isAuthenticated: true);
+          await _persistUser(user);
           return;
         }
-      } catch (_) {
-        // 落到清空。
+      } catch (e2) {
+        // 二次仍失败，落到下面的统一处理。
+        lastError = e2;
       }
+      // 网络错误：保留登录态与缓存用户，不强制登出。
+      // me() 失败抛出的是 DioException（ApiException 包在其 error 字段），
+      // 用 asApiException 统一提取后判断是否网络层错误。
+      final stillHasAccess = await _tokenStorage.hasAccess;
+      if (stillHasAccess && asApiException(lastError).isNetworkError) {
+        // 若状态里还没有用户（缓存恢复也可能失败），再尝试一次从缓存恢复。
+        if (state.currentUser == null) {
+          await _restoreCachedUser();
+        }
+        // 标记已加载完成，避免路由一直停在「加载中」放行态。
+        state = state.copyWith(userLoaded: true);
+        return;
+      }
+      // 真正的认证失效：清空登录态。
       await clearAuth();
+    }
+  }
+
+  /// 缓存当前用户快照到安全存储（含 PII，必须走 secure_storage）。
+  Future<void> _persistUser(CurrentUser user) async {
+    try {
+      await _tokenStorage.saveUser(jsonEncode(user.toJson()));
+    } catch (_) {
+      // 缓存失败不应影响主流程。
+    }
+  }
+
+  /// 从安全存储恢复缓存的用户快照填充状态（离线启动用）。
+  Future<void> _restoreCachedUser() async {
+    try {
+      final raw = await _tokenStorage.readUser();
+      if (raw == null || raw.isEmpty) return;
+      final user = CurrentUser.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      state = state.copyWith(currentUser: user, userLoaded: true, isAuthenticated: true);
+    } catch (_) {
+      // 解析失败忽略，等待在线加载。
     }
   }
 
