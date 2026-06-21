@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../features/auth/application/auth_notifier.dart';
 import '../../features/activities/presentation/activity_create_page.dart';
 import '../../features/activities/presentation/activity_detail_page.dart';
-import '../../features/activities/presentation/activity_list_page.dart';
 import '../../features/admin/presentation/admin_activities_page.dart';
 import '../../features/admin/presentation/admin_audit_logs_page.dart';
 import '../../features/admin/presentation/admin_contents_page.dart';
@@ -15,22 +14,20 @@ import '../../features/admin/presentation/admin_review_page.dart';
 import '../../features/admin/presentation/admin_users_page.dart';
 import '../../features/albums/presentation/album_create_page.dart';
 import '../../features/albums/presentation/album_detail_page.dart';
-import '../../features/albums/presentation/album_list_page.dart';
 import '../../features/albums/presentation/photo_detail_page.dart';
 import '../../features/announcements/presentation/announcement_create_page.dart';
 import '../../features/announcements/presentation/announcement_detail_page.dart';
 import '../../features/announcements/presentation/announcement_list_page.dart';
 import '../../features/auth/presentation/community_convention_page.dart';
 import '../../features/auth/presentation/default_layout.dart';
+import '../../features/auth/presentation/tab_shell.dart';
 import '../../features/auth/presentation/login_page.dart';
 import '../../features/auth/presentation/register_page.dart';
 import '../../features/auth/presentation/review_status_page.dart';
 import '../../features/auth/presentation/splash_page.dart';
-import '../../features/birthdays/presentation/birthday_page.dart';
 import '../../features/notifications/presentation/notifications_page.dart';
 import '../../features/posts/presentation/post_create_page.dart';
 import '../../features/posts/presentation/post_detail_page.dart';
-import '../../features/posts/presentation/post_list_page.dart';
 import '../../features/profile/presentation/classmate_detail_page.dart';
 import '../../features/profile/presentation/classmate_list_page.dart';
 import '../../features/profile/presentation/profile_edit_page.dart';
@@ -148,7 +145,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.reviewStatus, name: 'review-status', builder: (c, s) => const ReviewStatusPage()),
 
       // 普通用户区（DefaultLayout 提供底部导航 + 顶栏 + 抽屉菜单）
-      GoRoute(path: AppRoutes.home, name: 'home', pageBuilder: (c, s) => TabTransition.page(state: s, index: 0, child: const DefaultLayout(child: PostListPage()))),
+      GoRoute(path: AppRoutes.home, name: 'home', pageBuilder: (c, s) => TabTransition.shellPage(state: s, child: const TabShell(initialIndex: 0))),
       GoRoute(path: AppRoutes.profileEdit, name: 'profile-edit', builder: (c, s) => const DefaultLayout(child: ProfileEditPage())),
       GoRoute(path: AppRoutes.classmates, name: 'classmate-list', builder: (c, s) => const DefaultLayout(child: ClassmateListPage())),
       GoRoute(
@@ -162,7 +159,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: 'post-detail',
         builder: (c, s) => DefaultLayout(child: PostDetailPage(postId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.activities, name: 'activity-list', pageBuilder: (c, s) => TabTransition.page(state: s, index: 1, child: const DefaultLayout(child: ActivityListPage()))),
+      GoRoute(path: AppRoutes.activities, name: 'activity-list', pageBuilder: (c, s) => TabTransition.shellPage(state: s, child: const TabShell(initialIndex: 1))),
       GoRoute(path: AppRoutes.activityCreate, name: 'activity-create', builder: (c, s) => const DefaultLayout(child: ActivityCreatePage())),
       GoRoute(
         path: AppRoutes.activityDetail,
@@ -176,7 +173,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: 'announcement-detail',
         builder: (c, s) => DefaultLayout(child: AnnouncementDetailPage(announcementId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.albums, name: 'album-list', pageBuilder: (c, s) => TabTransition.page(state: s, index: 2, child: const DefaultLayout(child: AlbumListPage()))),
+      GoRoute(path: AppRoutes.albums, name: 'album-list', pageBuilder: (c, s) => TabTransition.shellPage(state: s, child: const TabShell(initialIndex: 2))),
       GoRoute(path: AppRoutes.albumCreate, name: 'album-create', builder: (c, s) => const DefaultLayout(child: AlbumCreatePage())),
       GoRoute(
         path: AppRoutes.albumDetail,
@@ -188,7 +185,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: 'photo-detail',
         builder: (c, s) => DefaultLayout(child: PhotoDetailPage(photoId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', pageBuilder: (c, s) => TabTransition.page(state: s, index: 3, child: const DefaultLayout(child: BirthdayPage()))),
+      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', pageBuilder: (c, s) => TabTransition.shellPage(state: s, child: const TabShell(initialIndex: 3))),
       GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (c, s) => const DefaultLayout(child: NotificationsPage())),
 
       // 管理区
