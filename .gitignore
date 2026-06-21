@@ -30,6 +30,8 @@ migrate_working_dir/
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
+# DevTools 本地配置（由 Dart DevTools 生成，不纳入版本控制）
+devtools_options.yaml
 /build/
 /coverage/
 # 子项目构建产物（android/build 因 build 目录重定向仍可能产生报告）
