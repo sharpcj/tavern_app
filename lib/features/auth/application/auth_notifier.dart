@@ -95,13 +95,31 @@ class AuthNotifier extends StateNotifier<AuthState> {
   ///
   /// 离线/弱网友好：有 token 时先用本地缓存的用户快照恢复登录态（让无网络也能进入内容页），
   /// 再后台调 /auth/me/ 刷新；刷新失败若是网络错误则保留缓存登录态，不强制登出。
+  ///
+  /// 注意：此方法会 await 网络请求 loadCurrentUser()，仅供需要同步完成鉴权的场景使用。
+  /// 冷启动首帧应改用 bootstrapLocal() + 后台 refreshCurrentUser()，避免网络阻塞首帧渲染。
   Future<void> bootstrap() async {
+    await bootstrapLocal();
+    if (state.isAuthenticated) {
+      await loadCurrentUser();
+    }
+  }
+
+  /// 冷启动用：仅做本地恢复（读 token + 缓存用户快照），不发起任何网络请求。
+  ///
+  /// 纯本地操作（毫秒级），适合在 runApp 前 await，保证首帧立即渲染 splash，
+  /// 同时让 _enterApp 依赖的 isAuthenticated / canAccessInternal 已就绪。
+  Future<void> bootstrapLocal() async {
     final hasAccess = await _tokenStorage.hasAccess;
     state = state.copyWith(isAuthenticated: hasAccess);
     if (hasAccess) {
-      // 先用缓存的用户快照恢复（离线也能立刻拿到账号状态进入内容页）。
       await _restoreCachedUser();
-      // 再尝试在线刷新（网络错误时不会清空已恢复的登录态）。
+    }
+  }
+
+  /// 后台刷新当前用户（不阻塞首帧）。仅在已认证时发起 /auth/me/。
+  Future<void> refreshCurrentUser() async {
+    if (await _tokenStorage.hasAccess) {
       await loadCurrentUser();
     }
   }

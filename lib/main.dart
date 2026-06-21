@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -26,8 +28,10 @@ Future<void> main() async {
     ],
   );
 
-  // 启动时加载本地 token 并尝试加载当前用户（与开屏动画并行）。
-  await container.read(authProvider.notifier).bootstrap();
+  // 冷启动只做本地恢复（读 token + 缓存用户快照，毫秒级），保证首帧立即渲染开屏页。
+  // /auth/me/ 的网络刷新放到后台异步执行，不阻塞首帧——否则弱网/服务器慢时
+  // 会卡在系统启动图直到请求超时（receiveTimeout 10s）。
+  await container.read(authProvider.notifier).bootstrapLocal();
 
   runApp(
     UncontrolledProviderScope(
@@ -35,4 +39,7 @@ Future<void> main() async {
       child: const TavernApp(),
     ),
   );
+
+  // 首帧渲染后再在后台刷新当前用户（不阻塞启动；网络错误时保留缓存登录态）。
+  unawaited(container.read(authProvider.notifier).refreshCurrentUser());
 }
