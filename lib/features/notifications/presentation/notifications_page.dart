@@ -140,8 +140,13 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.border))),
           child: Row(children: [
-            const Text('这里只展示系统通知，不支持私信、回复或聊天。', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-            const Spacer(),
+            const Expanded(
+              child: Text(
+                '这里只展示系统通知，不支持私信、回复或聊天。',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              ),
+            ),
+            const SizedBox(width: 12),
             OutlinedButton(onPressed: _unread == 0 ? null : _markAllRead, child: const Text('全部已读', style: TextStyle(fontSize: 13))),
           ]),
         ),
