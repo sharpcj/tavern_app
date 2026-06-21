@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/realtime/realtime_event.dart';
 import '../../../core/realtime/realtime_providers.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_snackbar.dart';
+import '../../../shared/widgets/state_widgets.dart';
 import '../application/notifications_providers.dart';
 import '../data/notification_models.dart';
 
@@ -22,6 +24,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   int _unread = 0;
   bool _unreadOnly = false;
   bool _loading = true;
+  String? _error;
   ProviderSubscription<AsyncValue<RealtimeEvent>>? _sub;
 
   @override
@@ -39,11 +42,14 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
 
   Future<void> _load({bool showLoading = true}) async {
     if (showLoading && mounted) setState(() => _loading = true);
+    setState(() => _error = null);
     try {
       final res = await ref.read(notificationsRepositoryProvider).fetchList(unreadOnly: _unreadOnly);
       if (!mounted) return;
       setState(() { _items = res.items; _unread = res.unreadCount; });
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) setState(() => _error = asApiException(e).message);
+    }
     if (mounted && showLoading) setState(() => _loading = false);
   }
 
@@ -88,6 +94,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         ]),
         Expanded(child: _loading && _items.isEmpty
           ? const Center(child: CircularProgressIndicator())
+          : (_error != null && _items.isEmpty)
+            ? ErrorRetry(message: _error!, icon: Icons.wifi_off_rounded, onRetry: () => _load())
           : _items.isEmpty
             ? const Center(child: Text('暂无通知', style: TextStyle(color: AppColors.textSecondary)))
             : ListView.builder(

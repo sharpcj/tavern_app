@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/enums/app_enums.dart';
 import '../../../shared/utils/formatters.dart';
+import '../../../shared/widgets/state_widgets.dart';
 import '../application/albums_providers.dart';
 import '../data/album_models.dart';
 
@@ -22,17 +24,20 @@ class _AlbumListPageState extends ConsumerState<AlbumListPage> {
   int _page = 1;
   int _total = 0;
   bool _loading = false;
+  String? _error;
 
   @override
   void initState() { super.initState(); WidgetsBinding.instance.addPostFrameCallback((_) => _load()); }
 
   Future<void> _load({int page = 1}) async {
-    setState(() { _loading = true; _page = page; });
+    setState(() { _loading = true; _page = page; _error = null; });
     try {
       final resp = await ref.read(albumsRepositoryProvider).fetchList(category: _category.isEmpty ? null : _category, page: page);
       if (!mounted) return;
       setState(() { _items = resp.results; _total = resp.count; });
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) setState(() => _error = asApiException(e).message);
+    }
     if (mounted) setState(() => _loading = false);
   }
 
@@ -55,7 +60,10 @@ class _AlbumListPageState extends ConsumerState<AlbumListPage> {
               onSelected: (_) { _category = v; _load(); });
           },
         )),
-        Expanded(child: _loading && _items.isEmpty ? const Center(child: CircularProgressIndicator()) : _items.isEmpty
+        Expanded(child: _loading && _items.isEmpty ? const Center(child: CircularProgressIndicator())
+          : (_error != null && _items.isEmpty)
+            ? ErrorRetry(message: _error!, icon: Icons.wifi_off_rounded, onRetry: () => _load(page: _page))
+          : _items.isEmpty
           ? const Center(child: Text('暂无相册', style: TextStyle(color: AppColors.textSecondary)))
           : GridView.builder(
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 16), gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 0.72, crossAxisSpacing: 12, mainAxisSpacing: 12),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/enums/app_enums.dart';
@@ -97,8 +98,8 @@ class _ActivityCreatePageState extends ConsumerState<ActivityCreatePage> {
       if (!mounted) return;
       AppSnackbar.success(context, '活动已发布');
       context.go(AppRoutes.activities);
-    } catch (_) {
-      if (mounted) AppSnackbar.error(context, '发布失败');
+    } catch (e) {
+      if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('发布失败'));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

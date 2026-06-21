@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/enums/app_enums.dart';
 import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_snackbar.dart';
 import '../../../shared/widgets/report_button.dart';
+import '../../../shared/widgets/state_widgets.dart';
 import '../../../shared/widgets/user_avatar.dart';
 import '../application/birthdays_providers.dart';
 import '../data/birthday_models.dart';
@@ -26,6 +28,7 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
   bool _loading = true;
   bool _submitting = false;
   String _quickSel = '';
+  String? _error;
 
   static const _quickWishes = [
     '愿你新的一岁平安顺遂，日子明亮又自在。',
@@ -47,13 +50,15 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
   void dispose() { _content.dispose(); super.dispose(); }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
+    setState(() { _loading = true; _error = null; });
     try {
       final repo = ref.read(birthdaysRepositoryProvider);
       final results = await Future.wait([repo.fetchCurrentMonth(), repo.fetchWishes()]);
       if (!mounted) return;
       setState(() { _bd = results[0] as List<BirthdayClassmate>; _wishes = results[1] as List<BirthdayWish>; });
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) setState(() => _error = asApiException(e).message);
+    }
     if (mounted) setState(() => _loading = false);
   }
 
@@ -70,7 +75,7 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
       _content.clear(); _quickSel = '';
       final wishes = await ref.read(birthdaysRepositoryProvider).fetchWishes();
       if (mounted) setState(() => _wishes = wishes);
-    } catch (_) { if (mounted) AppSnackbar.error(context, '发布失败'); }
+    } catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('发布失败')); }
     if (mounted) setState(() => _submitting = false);
   }
 
@@ -78,7 +83,10 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: const Text('生日祝福')),
-      body: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(
+      body: _loading ? const Center(child: CircularProgressIndicator())
+        : (_error != null && _bd.isEmpty && _wishes.isEmpty)
+          ? ErrorRetry(message: _error!, icon: Icons.wifi_off_rounded, onRetry: _load)
+          : SafeArea(
         child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('这里只展示本月生日同学和生日月份，不展示出生年份和具体日期。祝福内容公开在班级内部。', style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 20),

@@ -84,8 +84,7 @@ class _PostCreatePageState extends ConsumerState<PostCreatePage> {
       context.go(AppRoutes.home);
     } catch (e) {
       if (!mounted) return;
-      asApiException(e);
-      AppSnackbar.error(context, '发布失败，请确认图片格式正确且单张不超过 10 MB');
+      AppSnackbar.error(context, asApiException(e).submitMessage('发布失败，请确认图片格式正确且单张不超过 10 MB'));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

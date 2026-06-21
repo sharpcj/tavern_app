@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/utils/formatters.dart';
+import '../../../shared/widgets/state_widgets.dart';
 import '../application/activities_providers.dart';
 import '../data/activity_models.dart';
 
@@ -22,6 +24,7 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
   int _page = 1;
   int _total = 0;
   bool _loading = false;
+  String? _error;
 
   @override
   void initState() {
@@ -30,7 +33,7 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
   }
 
   Future<void> _load({int page = 1}) async {
-    setState(() { _loading = true; _page = page; });
+    setState(() { _loading = true; _page = page; _error = null; });
     try {
       final resp = await ref.read(activitiesRepositoryProvider).fetchList(
             status: _statusFilter.isEmpty ? null : _statusFilter,
@@ -38,7 +41,9 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
           );
       if (!mounted) return;
       setState(() { _items = resp.results; _total = resp.count; });
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) setState(() => _error = asApiException(e).message);
+    }
     if (mounted) setState(() => _loading = false);
   }
 
@@ -62,7 +67,9 @@ class _ActivityListPageState extends ConsumerState<ActivityListPage> {
             Expanded(
               child: _loading && _items.isEmpty
                   ? const Center(child: CircularProgressIndicator())
-                  : _items.isEmpty
+                  : (_error != null && _items.isEmpty)
+                      ? ErrorRetry(message: _error!, icon: Icons.wifi_off_rounded, onRetry: () => _load(page: _page))
+                      : _items.isEmpty
                       ? const Center(child: Text('暂无活动', style: TextStyle(color: AppColors.textSecondary)))
                       : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/enums/app_enums.dart';
 import '../../../shared/widgets/app_snackbar.dart';
@@ -128,7 +129,7 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       if (!mounted) return;
       setState(() { _avatarUrl = updated.avatarUrl; _avatarPath = null; });
       AppSnackbar.success(context, '资料已保存');
-    } catch (_) { if (mounted) AppSnackbar.error(context, '保存失败，请重试'); }
+    } catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('保存失败，请重试')); }
     if (mounted) setState(() => _submitting = false);
   }
 

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/utils/formatters.dart';
+import '../../../shared/widgets/state_widgets.dart';
 import '../../auth/application/auth_notifier.dart';
 import '../application/announcements_providers.dart';
 import '../data/announcement_models.dart';
@@ -19,6 +21,7 @@ class AnnouncementListPage extends ConsumerStatefulWidget {
 class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
   List<AnnouncementListItem> _items = [];
   bool _loading = false;
+  String? _error;
 
   @override
   void initState() {
@@ -27,12 +30,14 @@ class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
   }
 
   Future<void> _load({int page = 1}) async {
-    setState(() => _loading = true);
+    setState(() { _loading = true; _error = null; });
     try {
       final resp = await ref.read(announcementsRepositoryProvider).fetchList(page: page);
       if (!mounted) return;
       setState(() => _items = resp.results);
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) setState(() => _error = asApiException(e).message);
+    }
     if (mounted) setState(() => _loading = false);
   }
 
@@ -48,7 +53,9 @@ class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
         ],
       ),
       body: _loading ? const Center(child: CircularProgressIndicator()) : SafeArea(
-        child: _items.isEmpty
+        child: (_error != null && _items.isEmpty)
+            ? ErrorRetry(message: _error!, icon: Icons.wifi_off_rounded, onRetry: () => _load())
+            : _items.isEmpty
             ? const Center(child: Text('暂无公告', style: TextStyle(color: AppColors.textSecondary)))
             : ListView.builder(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),

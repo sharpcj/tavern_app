@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_snackbar.dart';
@@ -50,7 +51,7 @@ class _AnnouncementCreatePageState extends ConsumerState<AnnouncementCreatePage>
       if (!mounted) return;
       AppSnackbar.success(context, '公告已发布');
       context.go(AppRoutes.announcementOf(created.id));
-    } catch (_) { if (mounted) AppSnackbar.error(context, '发布失败'); }
+    } catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('发布失败')); }
     if (mounted) setState(() => _submitting = false);
   }
 

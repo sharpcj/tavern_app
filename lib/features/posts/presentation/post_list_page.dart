@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/network/dio_client.dart';
 import '../../../core/realtime/realtime_event.dart';
 import '../../../core/realtime/realtime_providers.dart';
 import '../../../core/router/app_routes.dart';
@@ -33,6 +34,7 @@ class _PostListPageState extends ConsumerState<PostListPage> {
   bool _loading = false;
   bool _loadingMore = false;
   bool _initialized = false;
+  String? _error; // 首屏加载失败（含断网）原因，非空时显示错误态 + 重试
   int _pendingNewCount = 0;
 
   ProviderSubscription<AsyncValue<RealtimeEvent>>? _sub;
@@ -84,7 +86,10 @@ class _PostListPageState extends ConsumerState<PostListPage> {
   }
 
   Future<void> _loadFirst() async {
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     _page = 1;
     try {
       final resp = await ref.read(postsRepositoryProvider).fetchPosts(
@@ -100,8 +105,13 @@ class _PostListPageState extends ConsumerState<PostListPage> {
         _total = resp.count;
         _initialized = true;
       });
-    } catch (_) {
-      if (mounted) setState(() => _initialized = true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _initialized = true;
+          _error = asApiException(e).message;
+        });
+      }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -240,6 +250,14 @@ class _PostListPageState extends ConsumerState<PostListPage> {
 
   Widget _buildList() {
     if (_loading && _posts.isEmpty) return const LoadingIndicator();
+    // 首屏加载失败且无任何数据：显示错误态 + 重试，而非误导性的「还没有动态」空态。
+    if (_error != null && _posts.isEmpty) {
+      return ErrorRetry(
+        message: _error!,
+        icon: Icons.wifi_off_rounded,
+        onRetry: _loadFirst,
+      );
+    }
     return RefreshIndicator(
       onRefresh: () => _refreshToFirst(showLoading: false),
       child: ListView(

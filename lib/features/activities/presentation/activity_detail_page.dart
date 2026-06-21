@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/realtime/realtime_event.dart';
 import '../../../core/realtime/realtime_providers.dart';
 import '../../../core/theme/app_theme.dart';
@@ -78,7 +79,7 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
       _signupCount = 1; _bringGuests = false; _signupNote.clear();
       await _load();
       if (mounted) AppSnackbar.success(context, '报名成功');
-    } catch (_) { if (mounted) AppSnackbar.error(context, '报名失败'); }
+    } catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('报名失败')); }
     if (mounted) setState(() => _submitting = false);
   }
 
@@ -91,7 +92,7 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
       _selectedOptions.clear();
       await _load();
       if (mounted) AppSnackbar.success(context, '投票成功');
-    } catch (_) { if (mounted) AppSnackbar.error(context, '投票失败'); }
+    } catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('投票失败')); }
     if (mounted) setState(() => _submitting = false);
   }
 
@@ -104,7 +105,7 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
       _chainWillAttend = true; _chainCount = 1; _chainNote.clear();
       await _load();
       if (mounted) AppSnackbar.success(context, '填写成功');
-    } catch (_) { if (mounted) AppSnackbar.error(context, '填写失败'); }
+    } catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('填写失败')); }
     if (mounted) setState(() => _submitting = false);
   }
 

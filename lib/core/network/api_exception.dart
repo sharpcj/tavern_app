@@ -47,6 +47,23 @@ class ApiException implements Exception {
       code == ApiErrorCode.accountRejected ||
       code == ApiErrorCode.accountBanned;
 
+  /// 是否为网络层错误（断网 / 超时 / 连接失败）。
+  ///
+  /// 这类错误没有后端响应（statusCode 为空）且未匹配到业务错误码，
+  /// 用它把「断网」和「业务报错」区分开，避免把断网误导成账号/格式问题。
+  bool get isNetworkError =>
+      statusCode == null && code == ApiErrorCode.unknown;
+
+  /// 表单提交失败时的友好文案。
+  ///
+  /// 断网/网络异常 → 统一网络文案；否则用后端 detail（若有）或调用方的业务兜底文案，
+  /// 避免断网时仍提示「请检查邮箱密码 / 图片格式」之类的误导信息。
+  String submitMessage(String businessFallback) {
+    if (isNetworkError) return message;
+    if (code != ApiErrorCode.unknown) return message;
+    return businessFallback;
+  }
+
   /// 根据错误码生成默认中文提示。
   static String defaultMessage(ApiErrorCode code) {
     switch (code) {

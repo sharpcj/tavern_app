@@ -47,11 +47,20 @@ class LoadingIndicator extends StatelessWidget {
 }
 
 /// 简单错误展示 + 重试。
+///
+/// 数据加载失败（含断网）统一用它替代假空态：展示原因 + 「重试」按钮，
+/// 让用户能区分「没有数据」和「加载失败」，并直接重试而非误以为社区是空的。
 class ErrorRetry extends StatelessWidget {
-  const ErrorRetry({super.key, required this.message, this.onRetry});
+  const ErrorRetry({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.icon = Icons.error_outline,
+  });
 
   final String message;
   final VoidCallback? onRetry;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +70,7 @@ class ErrorRetry extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: AppColors.danger),
+            Icon(icon, size: 48, color: AppColors.danger),
             const SizedBox(height: 12),
             Text(
               message,

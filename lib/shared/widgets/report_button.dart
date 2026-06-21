@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/network/dio_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../enums/app_enums.dart';
 import '../../features/reports/application/reports_providers.dart';
@@ -80,9 +81,9 @@ class _ReportSheetState extends State<_ReportSheet> {
       if (!mounted) return;
       Navigator.of(context).pop();
       AppSnackbar.success(context, '举报已提交，管理员会尽快处理');
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      AppSnackbar.error(context, '举报提交失败，请稍后再试');
+      AppSnackbar.error(context, asApiException(e).submitMessage('举报提交失败，请稍后再试'));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }

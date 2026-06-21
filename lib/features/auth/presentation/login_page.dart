@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_snackbar.dart';
@@ -57,7 +58,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      AppSnackbar.error(context, '登录失败，请检查邮箱和密码');
+      AppSnackbar.error(context, asApiException(e).submitMessage('登录失败，请检查邮箱和密码'));
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
