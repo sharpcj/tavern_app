@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_config.dart';
+import '../../../core/cache/cache_providers.dart';
+import '../../../core/cache/cached_resource.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/realtime/realtime_event.dart';
 import '../../../core/realtime/realtime_providers.dart';
@@ -38,6 +42,18 @@ class _PostListPageState extends ConsumerState<PostListPage> {
   int _pendingNewCount = 0;
 
   ProviderSubscription<AsyncValue<RealtimeEvent>>? _sub;
+
+  // ── 本地缓存（离线兜底，仅第 1 页）────────────────────────
+  static const _entityType = 'posts';
+  static final _codec = CachedListCodec<PostListItem>(
+    toJson: (item) => item.toJson(),
+    fromJson: PostListItem.fromJson,
+  );
+
+  /// 缓存键：按分类区分（空=全部）。
+  String get _cacheKey => 'list:${_category.isEmpty ? 'all' : _category}';
+
+  String? get _accountId => ref.read(authProvider).currentUser?.accountId;
 
   @override
   void initState() {
@@ -91,6 +107,33 @@ class _PostListPageState extends ConsumerState<PostListPage> {
       _error = null;
     });
     _page = 1;
+
+    // SWR 第一步：先读本地缓存渲染（离线 / 弱网先出内容），缓存命中即关 loading。
+    final accountId = _accountId;
+    if (_posts.isEmpty && accountId != null && accountId.isNotEmpty) {
+      try {
+        final cached = await ref.read(cacheStoreProvider).readCachedList<PostListItem>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              codec: _codec,
+            );
+        if (cached != null && cached.items.isNotEmpty && mounted) {
+          setState(() {
+            _posts
+              ..clear()
+              ..addAll(cached.items);
+            _total = cached.count;
+            _initialized = true;
+            _loading = false; // 已有内容可见，不再转圈
+          });
+        }
+      } catch (_) {
+        // 缓存读取失败忽略，走网络。
+      }
+    }
+
+    // SWR 第二步：拉网络覆盖并回写缓存。
     try {
       final resp = await ref.read(postsRepositoryProvider).fetchPosts(
             category: _category.isEmpty ? null : _category,
@@ -105,11 +148,23 @@ class _PostListPageState extends ConsumerState<PostListPage> {
         _total = resp.count;
         _initialized = true;
       });
+      // 回写第 1 页缓存（用户已登录时）。
+      if (accountId != null && accountId.isNotEmpty) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedList<PostListItem>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              items: resp.results,
+              count: resp.count,
+              codec: _codec,
+            ));
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
           _initialized = true;
-          _error = asApiException(e).message;
+          // 已有缓存内容时不覆盖为错误态，仅保留旧内容；无任何数据才显示错误。
+          if (_posts.isEmpty) _error = asApiException(e).message;
         });
       }
     } finally {

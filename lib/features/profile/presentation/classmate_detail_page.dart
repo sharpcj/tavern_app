@@ -1,8 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/cache/cache_providers.dart';
+import '../../../core/cache/cached_resource.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../auth/application/auth_notifier.dart';
 import '../application/profile_providers.dart';
 import '../data/profile_models.dart';
 
@@ -19,6 +24,11 @@ class _ClassmateDetailPageState extends ConsumerState<ClassmateDetailPage> {
   ClassmateDetail? _d;
   bool _loading = true;
 
+  // ── 本地缓存（PII 加密路径：email/phone/wechat 加密存储）────
+  static const _entityType = 'classmate_detail';
+  static const _piiKeys = {'email', 'phone', 'wechat'};
+  String? get _accountId => ref.read(authProvider).currentUser?.accountId;
+
   @override
   void initState() {
     super.initState();
@@ -26,8 +36,39 @@ class _ClassmateDetailPageState extends ConsumerState<ClassmateDetailPage> {
   }
 
   Future<void> _load() async {
-    try { _d = await ref.read(profileRepositoryProvider).fetchClassmateDetail(widget.accountId); }
-    catch (_) {}
+    final accountId = _accountId;
+    // SWR 第一步：先读本地缓存渲染（PII 字段解密合并）。
+    if (accountId != null && accountId.isNotEmpty) {
+      try {
+        final cached = await ref.read(cacheStoreProvider).readCachedEntity<ClassmateDetail>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: widget.accountId,
+              fromJson: ClassmateDetail.fromJson,
+            );
+        if (cached != null && mounted) {
+          setState(() { _d = cached; _loading = false; });
+        }
+      } catch (_) {/* 缓存读取失败忽略，走网络 */}
+    }
+
+    // SWR 第二步：拉网络覆盖并回写缓存（PII 加密）。
+    try {
+      final d = await ref.read(profileRepositoryProvider).fetchClassmateDetail(widget.accountId);
+      if (!mounted) return;
+      setState(() => _d = d);
+      if (accountId != null && accountId.isNotEmpty) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedEntity<ClassmateDetail>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: widget.accountId,
+              entityId: widget.accountId,
+              item: d,
+              toJson: (i) => i.toJson(),
+              sensitiveKeys: _piiKeys,
+            ));
+      }
+    } catch (_) {/* 网络失败时保留已渲染的缓存内容 */}
     if (mounted) setState(() => _loading = false);
   }
 

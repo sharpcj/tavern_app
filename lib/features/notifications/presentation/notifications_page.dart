@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/cache/cache_providers.dart';
+import '../../../core/cache/cached_resource.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/realtime/realtime_event.dart';
 import '../../../core/realtime/realtime_providers.dart';
@@ -9,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_snackbar.dart';
 import '../../../shared/widgets/state_widgets.dart';
+import '../../auth/application/auth_notifier.dart';
 import '../application/notifications_providers.dart';
 import '../data/notification_models.dart';
 
@@ -27,6 +32,21 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   String? _error;
   ProviderSubscription<AsyncValue<RealtimeEvent>>? _sub;
 
+  // ── 本地缓存（离线兜底，仅第 1 页）────────────────────────
+  static const _entityType = 'notifications';
+  static final _codec = CachedListCodec<NotificationItem>(
+    toJson: (item) => item.toJson(),
+    fromJson: NotificationItem.fromJson,
+  );
+
+  /// 缓存键：按是否只看未读区分。
+  String get _cacheKey => 'list:${_unreadOnly ? 'unread' : 'all'}';
+
+  String? get _accountId => ref.read(authProvider).currentUser?.accountId;
+
+  /// 未读数 KV 键（按用户隔离）。
+  static const _kvUnread = 'notifications.unread_count';
+
   @override
   void initState() {
     super.initState();
@@ -43,12 +63,49 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Future<void> _load({bool showLoading = true}) async {
     if (showLoading && mounted) setState(() => _loading = true);
     setState(() => _error = null);
+
+    // SWR 第一步：先读本地缓存渲染（离线 / 弱网先出内容）。
+    final accountId = _accountId;
+    if (_items.isEmpty && accountId != null && accountId.isNotEmpty) {
+      try {
+        final cached = await ref.read(cacheStoreProvider).readCachedList<NotificationItem>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              codec: _codec,
+            );
+        if (cached != null && cached.items.isNotEmpty && mounted) {
+          setState(() {
+            _items = cached.items;
+            _unread = ref.read(cacheStoreProvider).kvGetInt(accountId, _kvUnread) ?? _unread;
+            _loading = false;
+          });
+        }
+      } catch (_) {
+        // 缓存读取失败忽略，走网络。
+      }
+    }
+
+    // SWR 第二步：拉网络覆盖并回写缓存。
     try {
       final res = await ref.read(notificationsRepositoryProvider).fetchList(unreadOnly: _unreadOnly);
       if (!mounted) return;
       setState(() { _items = res.items; _unread = res.unreadCount; });
+      // 回写第 1 页缓存与未读数（用户已登录时）。
+      if (accountId != null && accountId.isNotEmpty) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedList<NotificationItem>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              items: res.items,
+              count: res.items.length,
+              codec: _codec,
+            ));
+        unawaited(ref.read(cacheStoreProvider).kvSetInt(accountId, _kvUnread, res.unreadCount));
+      }
     } catch (e) {
-      if (mounted) setState(() => _error = asApiException(e).message);
+      // 已有缓存内容时不覆盖为错误态；无任何数据才显示错误。
+      if (mounted && _items.isEmpty) setState(() => _error = asApiException(e).message);
     }
     if (mounted && showLoading) setState(() => _loading = false);
   }

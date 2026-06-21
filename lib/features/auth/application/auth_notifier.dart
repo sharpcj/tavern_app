@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/cache/cache_providers.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/providers.dart';
 import '../../../core/storage/token_storage.dart';
@@ -69,9 +70,11 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required AuthRepository repository,
     required TokenStorage tokenStorage,
     required DioClient dioClient,
+    Future<void> Function(String accountId)? onClearUserCache,
   })  : _repository = repository,
         _tokenStorage = tokenStorage,
         _dioClient = dioClient,
+        _onClearUserCache = onClearUserCache,
         super(const AuthState()) {
     // 注入刷新失败回调：清空登录态。
     _dioClient.onAuthFailure = () {
@@ -82,6 +85,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final AuthRepository _repository;
   final TokenStorage _tokenStorage;
   final DioClient _dioClient;
+
+  /// 登出时清理该用户本地缓存（Drift 实体 + KV）。由 provider 注入，避免 auth 直依赖 cache 层。
+  final Future<void> Function(String accountId)? _onClearUserCache;
 
   /// 应用启动时调用：读取本地 token，决定是否已认证并尝试加载当前用户。
   Future<void> bootstrap() async {
@@ -135,6 +141,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   /// 清空认证态。
   Future<void> clearAuth() async {
+    // 先取当前用户 accountId，清理其本地缓存（Drift 实体 + KV），再清 token。
+    final accountId = state.currentUser?.accountId;
+    if (accountId != null && accountId.isNotEmpty) {
+      try {
+        await _onClearUserCache?.call(accountId);
+      } catch (_) {
+        // 缓存清理失败不应阻断登出。
+      }
+    }
     await _tokenStorage.clear();
     if (mounted) {
       state = const AuthState(userLoaded: true);
@@ -148,5 +163,7 @@ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
     repository: ref.watch(authRepositoryProvider),
     tokenStorage: ref.watch(tokenStorageProvider),
     dioClient: ref.watch(dioClientProvider),
+    onClearUserCache: (accountId) =>
+        ref.read(cacheStoreProvider).clearUser(accountId),
   );
 });

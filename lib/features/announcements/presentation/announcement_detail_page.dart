@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/cache/cache_providers.dart';
+import '../../../core/cache/cached_resource.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_snackbar.dart';
+import '../../auth/application/auth_notifier.dart';
 import '../application/announcements_providers.dart';
 import '../data/announcement_models.dart';
 
@@ -21,6 +26,10 @@ class _AnnouncementDetailPageState extends ConsumerState<AnnouncementDetailPage>
   AnnouncementDetail? _d;
   bool _loading = true;
 
+  // ── 本地缓存（SWR，单实体，无 PII）────
+  static const _entityType = 'announcement_detail';
+  String? get _accountId => ref.read(authProvider).currentUser?.accountId;
+
   @override
   void initState() {
     super.initState();
@@ -28,8 +37,38 @@ class _AnnouncementDetailPageState extends ConsumerState<AnnouncementDetailPage>
   }
 
   Future<void> _load() async {
-    try { _d = await ref.read(announcementsRepositoryProvider).fetchDetail(widget.announcementId); }
-    catch (_) {}
+    final accountId = _accountId;
+    // SWR 第一步：先读本地缓存渲染。
+    if (accountId != null && accountId.isNotEmpty) {
+      try {
+        final cached = await ref.read(cacheStoreProvider).readCachedEntity<AnnouncementDetail>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: widget.announcementId.toString(),
+              fromJson: AnnouncementDetail.fromJson,
+            );
+        if (cached != null && mounted) {
+          setState(() { _d = cached; _loading = false; });
+        }
+      } catch (_) {/* 缓存读取失败忽略，走网络 */}
+    }
+
+    // SWR 第二步：拉网络覆盖并回写缓存。
+    try {
+      _d = await ref.read(announcementsRepositoryProvider).fetchDetail(widget.announcementId);
+      if (mounted) setState(() {});
+      if (accountId != null && accountId.isNotEmpty && _d != null) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedEntity<AnnouncementDetail>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: widget.announcementId.toString(),
+              entityId: widget.announcementId.toString(),
+              item: _d!,
+              toJson: (i) => i.toJson(),
+            ));
+      }
+    }
+    catch (_) {/* 网络失败时保留已渲染的缓存内容 */}
     if (mounted) setState(() => _loading = false);
   }
 
@@ -37,6 +76,17 @@ class _AnnouncementDetailPageState extends ConsumerState<AnnouncementDetailPage>
     try {
       _d = await ref.read(announcementsRepositoryProvider).confirmRead(widget.announcementId);
       if (mounted) { setState(() {}); AppSnackbar.success(context, '已确认阅读'); }
+      final accountId = _accountId;
+      if (accountId != null && accountId.isNotEmpty && _d != null) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedEntity<AnnouncementDetail>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: widget.announcementId.toString(),
+              entityId: widget.announcementId.toString(),
+              item: _d!,
+              toJson: (i) => i.toJson(),
+            ));
+      }
     } catch (_) { if (mounted) AppSnackbar.error(context, '操作失败'); }
   }
 

@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/cache/cache_providers.dart';
+import '../../../core/cache/cached_resource.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/enums/app_enums.dart';
@@ -9,6 +13,7 @@ import '../../../shared/widgets/app_snackbar.dart';
 import '../../../shared/widgets/report_button.dart';
 import '../../../shared/widgets/state_widgets.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../auth/application/auth_notifier.dart';
 import '../application/birthdays_providers.dart';
 import '../data/birthday_models.dart';
 
@@ -29,6 +34,18 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
   bool _submitting = false;
   String _quickSel = '';
   String? _error;
+
+  // ── 本地缓存（离线兜底，双数据源各存一行）────────────────
+  static const _entityType = 'birthdays';
+  static final _bdCodec = CachedListCodec<BirthdayClassmate>(
+    toJson: (i) => i.toJson(),
+    fromJson: BirthdayClassmate.fromJson,
+  );
+  static final _wishCodec = CachedListCodec<BirthdayWish>(
+    toJson: (i) => i.toJson(),
+    fromJson: BirthdayWish.fromJson,
+  );
+  String? get _accountId => ref.read(authProvider).currentUser?.accountId;
 
   static const _quickWishes = [
     '愿你新的一岁平安顺遂，日子明亮又自在。',
@@ -51,13 +68,46 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
 
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
+
+    // SWR 第一步：先读本地缓存渲染（离线 / 弱网先出内容）。
+    final accountId = _accountId;
+    if (_bd.isEmpty && _wishes.isEmpty && accountId != null && accountId.isNotEmpty) {
+      try {
+        final store = ref.read(cacheStoreProvider);
+        final cachedBd = await store.readCachedList<BirthdayClassmate>(
+          ownerAccountId: accountId, entityType: _entityType, cacheKey: 'current-month', codec: _bdCodec);
+        final cachedWishes = await store.readCachedList<BirthdayWish>(
+          ownerAccountId: accountId, entityType: _entityType, cacheKey: 'wishes', codec: _wishCodec);
+        if (mounted && ((cachedBd?.items.isNotEmpty ?? false) || (cachedWishes?.items.isNotEmpty ?? false))) {
+          setState(() {
+            if (cachedBd != null) _bd = cachedBd.items;
+            if (cachedWishes != null) _wishes = cachedWishes.items;
+            _loading = false; // 已有内容可见，不再转圈
+          });
+        }
+      } catch (_) {
+        // 缓存读取失败忽略，走网络。
+      }
+    }
+
+    // SWR 第二步：拉网络覆盖并回写缓存。
     try {
       final repo = ref.read(birthdaysRepositoryProvider);
       final results = await Future.wait([repo.fetchCurrentMonth(), repo.fetchWishes()]);
       if (!mounted) return;
-      setState(() { _bd = results[0] as List<BirthdayClassmate>; _wishes = results[1] as List<BirthdayWish>; });
+      final bd = results[0] as List<BirthdayClassmate>;
+      final wishes = results[1] as List<BirthdayWish>;
+      setState(() { _bd = bd; _wishes = wishes; });
+      if (accountId != null && accountId.isNotEmpty) {
+        final store = ref.read(cacheStoreProvider);
+        unawaited(store.writeCachedList<BirthdayClassmate>(
+          ownerAccountId: accountId, entityType: _entityType, cacheKey: 'current-month', items: bd, count: bd.length, codec: _bdCodec));
+        unawaited(store.writeCachedList<BirthdayWish>(
+          ownerAccountId: accountId, entityType: _entityType, cacheKey: 'wishes', items: wishes, count: wishes.length, codec: _wishCodec));
+      }
     } catch (e) {
-      if (mounted) setState(() => _error = asApiException(e).message);
+      // 已有缓存内容时不覆盖为错误态，仅在无任何数据时显示错误。
+      if (mounted && _bd.isEmpty && _wishes.isEmpty) setState(() => _error = asApiException(e).message);
     }
     if (mounted) setState(() => _loading = false);
   }

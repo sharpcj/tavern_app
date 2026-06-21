@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/cache/cache_providers.dart';
+import '../../../core/cache/cached_resource.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
@@ -23,6 +27,17 @@ class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
   bool _loading = false;
   String? _error;
 
+  // ── 本地缓存（离线兜底，仅第 1 页）────────────────────────
+  static const _entityType = 'announcements';
+  static final _codec = CachedListCodec<AnnouncementListItem>(
+    toJson: (item) => item.toJson(),
+    fromJson: AnnouncementListItem.fromJson,
+  );
+
+  String get _cacheKey => 'list:all';
+
+  String? get _accountId => ref.read(authProvider).currentUser?.accountId;
+
   @override
   void initState() {
     super.initState();
@@ -31,12 +46,47 @@ class _AnnouncementListPageState extends ConsumerState<AnnouncementListPage> {
 
   Future<void> _load({int page = 1}) async {
     setState(() { _loading = true; _error = null; });
+
+    // SWR 第一步：先读本地缓存渲染（离线 / 弱网先出内容）。
+    final accountId = _accountId;
+    if (page == 1 && _items.isEmpty && accountId != null && accountId.isNotEmpty) {
+      try {
+        final cached = await ref.read(cacheStoreProvider).readCachedList<AnnouncementListItem>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              codec: _codec,
+            );
+        if (cached != null && cached.items.isNotEmpty && mounted) {
+          setState(() {
+            _items = cached.items;
+            _loading = false;
+          });
+        }
+      } catch (_) {
+        // 缓存读取失败忽略，走网络。
+      }
+    }
+
+    // SWR 第二步：拉网络覆盖并回写缓存。
     try {
       final resp = await ref.read(announcementsRepositoryProvider).fetchList(page: page);
       if (!mounted) return;
       setState(() => _items = resp.results);
+      // 回写第 1 页缓存（用户已登录时）。
+      if (page == 1 && accountId != null && accountId.isNotEmpty) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedList<AnnouncementListItem>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              items: resp.results,
+              count: resp.count,
+              codec: _codec,
+            ));
+      }
     } catch (e) {
-      if (mounted) setState(() => _error = asApiException(e).message);
+      // 已有缓存内容时不覆盖为错误态；无任何数据才显示错误。
+      if (mounted && _items.isEmpty) setState(() => _error = asApiException(e).message);
     }
     if (mounted) setState(() => _loading = false);
   }

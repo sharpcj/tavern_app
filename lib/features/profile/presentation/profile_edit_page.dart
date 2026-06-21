@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/cache/cache_providers.dart';
+import '../../../core/cache/cached_resource.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/enums/app_enums.dart';
 import '../../../shared/widgets/app_snackbar.dart';
 import '../../../shared/widgets/user_avatar.dart';
+import '../../auth/application/auth_notifier.dart';
 import '../application/profile_providers.dart';
 import '../data/profile_models.dart';
 
@@ -46,6 +49,25 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   bool _searchLoading = false;
   Timer? _searchDebounce;
 
+  // ── 本地缓存（个人资料离线查看；PII 加密：phone/wechat/email）──
+  static const _entityType = 'my_profile';
+  static const _cacheKey = 'me';
+  static const _piiKeys = {'phone', 'wechat', 'email'};
+  String? get _accountId => ref.read(authProvider).currentUser?.accountId;
+
+  /// 将一份 ProfileData 回填到表单状态（缓存命中和网络成功共用）。
+  void _applyProfile(ProfileData p) {
+    _realName.text = p.realName; _nickname.text = p.nickname; _city.text = p.city;
+    _occupation.text = p.occupation; _bio.text = p.bio;
+    _realNameVisible = p.realNameVisible; _avatarVisible = p.avatarVisible;
+    _birthdayMonth = p.birthdayMonth; _showBirthday = p.showBirthday; _avatarUrl = p.avatarUrl;
+    _phone.text = p.phone; _wechat.text = p.wechat;
+    _phoneVis = ContactVisibility.fromValue(p.phoneVisibility);
+    _wechatVis = ContactVisibility.fromValue(p.wechatVisibility);
+    _emailVis = ContactVisibility.fromValue(p.emailVisibility);
+    _contactVisibleTo = List.from(p.contactVisibleTo);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -60,21 +82,43 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
   }
 
   Future<void> _load() async {
+    final accountId = _accountId;
+    // SWR 第一步：先读本地缓存回填（离线可看上次资料；PII 解密合并）。
+    if (accountId != null && accountId.isNotEmpty) {
+      try {
+        final cached = await ref.read(cacheStoreProvider).readCachedEntity<ProfileData>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              fromJson: ProfileData.fromJson,
+            );
+        if (cached != null && mounted) {
+          setState(() { _applyProfile(cached); _loading = false; });
+        }
+      } catch (_) {/* 缓存读取失败忽略，走网络 */}
+    }
+
+    // SWR 第二步：拉网络覆盖并回写缓存（PII 加密）。
     try {
       final p = await ref.read(profileRepositoryProvider).fetchMyProfile();
       if (!mounted) return;
-      setState(() {
-        _realName.text = p.realName; _nickname.text = p.nickname; _city.text = p.city;
-        _occupation.text = p.occupation; _bio.text = p.bio;
-        _realNameVisible = p.realNameVisible; _avatarVisible = p.avatarVisible;
-        _birthdayMonth = p.birthdayMonth; _showBirthday = p.showBirthday; _avatarUrl = p.avatarUrl;
-        _phone.text = p.phone; _wechat.text = p.wechat;
-        _phoneVis = ContactVisibility.fromValue(p.phoneVisibility);
-        _wechatVis = ContactVisibility.fromValue(p.wechatVisibility);
-        _emailVis = ContactVisibility.fromValue(p.emailVisibility);
-        _contactVisibleTo = List.from(p.contactVisibleTo);
-      });
-    } catch (_) { if (mounted) AppSnackbar.error(context, '加载资料失败'); }
+      setState(() => _applyProfile(p));
+      if (accountId != null && accountId.isNotEmpty) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedEntity<ProfileData>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              item: p,
+              toJson: (i) => i.toJson(),
+              sensitiveKeys: _piiKeys,
+            ));
+      }
+    } catch (_) {
+      // 网络失败时若已读到缓存则保留，无缓存才提示加载失败。
+      if (mounted && _realName.text.isEmpty && _nickname.text.isEmpty) {
+        AppSnackbar.error(context, '加载资料失败');
+      }
+    }
     if (mounted) setState(() => _loading = false);
   }
 
@@ -128,6 +172,18 @@ class _ProfileEditPageState extends ConsumerState<ProfileEditPage> {
       );
       if (!mounted) return;
       setState(() { _avatarUrl = updated.avatarUrl; _avatarPath = null; });
+      // 编辑成功后回写缓存，保证离线看到的是最新资料（PII 加密）。
+      final accountId = _accountId;
+      if (accountId != null && accountId.isNotEmpty) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedEntity<ProfileData>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: _cacheKey,
+              item: updated,
+              toJson: (i) => i.toJson(),
+              sensitiveKeys: _piiKeys,
+            ));
+      }
       AppSnackbar.success(context, '资料已保存');
     } catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('保存失败，请重试')); }
     if (mounted) setState(() => _submitting = false);

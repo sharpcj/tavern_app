@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/cache/cache_providers.dart';
+import '../../../core/cache/cached_resource.dart';
 import '../../../core/realtime/realtime_event.dart';
 import '../../../core/realtime/realtime_providers.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/enums/app_enums.dart';
 import '../../../shared/widgets/app_snackbar.dart';
+import '../../auth/application/auth_notifier.dart';
 import '../application/albums_providers.dart';
 import '../data/album_models.dart';
 
@@ -25,6 +30,10 @@ class _AlbumDetailPageState extends ConsumerState<AlbumDetailPage> {
   bool _loading = true;
   ProviderSubscription<AsyncValue<RealtimeEvent>>? _sub;
 
+  // ── 本地缓存（SWR，单实体，无 PII）────
+  static const _entityType = 'album_detail';
+  String? get _accountId => ref.read(authProvider).currentUser?.accountId;
+
   @override
   void initState() { super.initState(); _sub = ref.listenManual(realtimeEventStreamProvider, (p, n) {
     final ev = n.value; if (ev == null) return;
@@ -37,8 +46,38 @@ class _AlbumDetailPageState extends ConsumerState<AlbumDetailPage> {
 
   Future<void> _load({bool showLoading = true}) async {
     if (showLoading && mounted) setState(() => _loading = true);
-    try { _a = await ref.read(albumsRepositoryProvider).fetchDetail(widget.albumId); }
-    catch (_) {}
+    final accountId = _accountId;
+    // SWR 第一步：先读本地缓存渲染。
+    if (accountId != null && accountId.isNotEmpty) {
+      try {
+        final cached = await ref.read(cacheStoreProvider).readCachedEntity<AlbumDetail>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: widget.albumId.toString(),
+              fromJson: AlbumDetail.fromJson,
+            );
+        if (cached != null && mounted) {
+          setState(() { _a = cached; if (showLoading) _loading = false; });
+        }
+      } catch (_) {/* 缓存读取失败忽略，走网络 */}
+    }
+
+    // SWR 第二步：拉网络覆盖并回写缓存。
+    try {
+      _a = await ref.read(albumsRepositoryProvider).fetchDetail(widget.albumId);
+      if (mounted) setState(() {});
+      if (accountId != null && accountId.isNotEmpty && _a != null) {
+        unawaited(ref.read(cacheStoreProvider).writeCachedEntity<AlbumDetail>(
+              ownerAccountId: accountId,
+              entityType: _entityType,
+              cacheKey: widget.albumId.toString(),
+              entityId: widget.albumId.toString(),
+              item: _a!,
+              toJson: (i) => i.toJson(),
+            ));
+      }
+    }
+    catch (_) {/* 网络失败时保留已渲染的缓存内容 */}
     if (mounted && showLoading) setState(() => _loading = false);
   }
 
