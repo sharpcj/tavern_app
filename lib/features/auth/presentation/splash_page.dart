@@ -133,7 +133,9 @@ class _SplashPageState extends ConsumerState<SplashPage> with TickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final chars = AppConfig.splashTitle.split('');
+    final lines = AppConfig.splashTitleLines;
+    // 逐字淡入延迟跨行连续累加，保持一字一字的入场顺序。
+    var charIndex = 0;
     return GestureDetector(
       onTap: _handleTap,
       behavior: HitTestBehavior.opaque,
@@ -188,14 +190,20 @@ class _SplashPageState extends ConsumerState<SplashPage> with TickerProviderStat
                       child: const Text('🏫', style: TextStyle(fontSize: 56)),
                     ),
                     const SizedBox(height: 24),
-                    // 标题逐字淡入。
+                    // 标题逐字淡入：按语义分行，每行整体不被打散，跨行延迟连续。
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (var i = 0; i < chars.length; i++)
-                            _FadeInChar(char: chars[i], delayMs: 80 * i),
+                          for (final line in lines)
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              children: [
+                                for (final ch in line.split(''))
+                                  _FadeInChar(char: ch, delayMs: 80 * charIndex++),
+                              ],
+                            ),
                         ],
                       ),
                     ),

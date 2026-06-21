@@ -40,6 +40,18 @@ class AppConfig {
     defaultValue: '松滋一中2010届高三4班社区',
   );
 
+  /// 开屏标题分行展示：按语义拆成多行，避免在小屏上从中间随意断行。
+  ///
+  /// 默认「松滋一中2010届」「高三4班社区」各占一行；若 SPLASH_TITLE 被自定义覆盖，
+  /// 则整串作为一行展示（不再套用默认分行）。
+  static List<String> get splashTitleLines {
+    const defaultTitle = '松滋一中2010届高三4班社区';
+    if (splashTitle == defaultTitle) {
+      return const ['松滋一中2010届', '高三4班社区'];
+    }
+    return [splashTitle];
+  }
+
   /// 开屏副标题。
   static const String splashSubtitle = '同窗岁月 · 青春再续';
 }
