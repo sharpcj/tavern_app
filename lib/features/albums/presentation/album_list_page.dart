@@ -15,6 +15,7 @@ import '../../../shared/widgets/state_widgets.dart';
 import '../../auth/application/auth_notifier.dart';
 import '../application/albums_providers.dart';
 import '../data/album_models.dart';
+import 'album_image.dart';
 
 /// 相册列表页（对齐 Web AlbumListPage）。
 class AlbumListPage extends ConsumerStatefulWidget {
@@ -129,9 +130,8 @@ class _AlbumListPageState extends ConsumerState<AlbumListPage> {
                     decoration: BoxDecoration(color: AppColors.cardBackground, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(11)),
-                        child: SizedBox(height: 130, width: double.infinity, child: a.coverUrl != null
-                          ? Image.network(a.coverUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => _placeholder())
-                          : _placeholder())),
+                        child: SizedBox(height: 130, width: double.infinity,
+                          child: AlbumImage(url: a.coverUrl, fit: BoxFit.cover))),
                       Padding(padding: const EdgeInsets.all(10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         _t(a.categoryDisplay), const SizedBox(height: 4),
                         Text(a.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
@@ -151,6 +151,5 @@ class _AlbumListPageState extends ConsumerState<AlbumListPage> {
     );
   }
 
-  Widget _placeholder() => Container(color: const Color(0xFFF3F4F6), child: const Center(child: Icon(Icons.photo_outlined, color: AppColors.textTertiary)));
   Widget _t(String t) => Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1), decoration: BoxDecoration(color: AppColors.info.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)), child: Text(t, style: const TextStyle(color: AppColors.info, fontSize: 10, fontWeight: FontWeight.w500)));
 }

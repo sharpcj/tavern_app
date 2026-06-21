@@ -14,6 +14,7 @@ import '../../../shared/widgets/report_button.dart';
 import '../../auth/application/auth_notifier.dart';
 import '../application/albums_providers.dart';
 import '../data/album_models.dart';
+import 'album_image.dart';
 
 /// 照片详情页（对齐 Web PhotoDetailPage，含两级扁平评论 + 上一张/下一张导航）。
 class PhotoDetailPage extends ConsumerStatefulWidget {
@@ -108,6 +109,16 @@ class _PhotoDetailPageState extends ConsumerState<PhotoDetailPage> {
     catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).message); }
   }
 
+  /// 全屏查看大图：黑底，支持捏合 / 双击缩放、拖动平移，点击关闭。
+  void _openFullscreen(String url) {
+    if (url.isEmpty) return;
+    Navigator.of(context).push(PageRouteBuilder<void>(
+      opaque: false,
+      barrierColor: Colors.black,
+      pageBuilder: (_, __, ___) => _FullscreenImage(url: url),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -127,7 +138,10 @@ class _PhotoDetailPageState extends ConsumerState<PhotoDetailPage> {
               icon: const Icon(Icons.chevron_right, size: 18), label: const Text('下一张'),
             ),
           ]),
-          ClipRRect(borderRadius: BorderRadius.circular(10), child: Image.network(_p!.imageUrl, fit: BoxFit.contain, errorBuilder: (_, __, ___) => Container(height: 250, color: AppColors.avatarPlaceholderBg, child: const Center(child: Icon(Icons.broken_image_outlined, color: AppColors.textTertiary))))),
+          GestureDetector(
+            onTap: () => _openFullscreen(_p!.imageUrl),
+            child: ClipRRect(borderRadius: BorderRadius.circular(10), child: AlbumImage(url: _p!.imageUrl, fit: BoxFit.contain)),
+          ),
           const SizedBox(height: 8),
           Text(_p!.caption, style: TextStyle(color: _p!.caption.isNotEmpty ? AppColors.textContent : AppColors.textSecondary, height: 1.6)),
           const SizedBox(height: 6),
@@ -206,4 +220,68 @@ class _PhotoDetailPageState extends ConsumerState<PhotoDetailPage> {
       ]));
 
   ButtonStyle _dense({Color? color}) => TextButton.styleFrom(foregroundColor: color ?? AppColors.primary, padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(0, 28), tapTargetSize: MaterialTapTargetSize.shrinkWrap);
+}
+
+/// 全屏图片查看器：黑底，支持捏合缩放、双击放大/复位、拖动平移；点击空白处关闭。
+class _FullscreenImage extends StatefulWidget {
+  const _FullscreenImage({required this.url});
+  final String url;
+  @override
+  State<_FullscreenImage> createState() => _FullscreenImageState();
+}
+
+class _FullscreenImageState extends State<_FullscreenImage> {
+  final TransformationController _controller = TransformationController();
+  TapDownDetails? _doubleTapDetails;
+
+  @override
+  void dispose() { _controller.dispose(); super.dispose(); }
+
+  void _handleDoubleTap() {
+    if (_controller.value != Matrix4.identity()) {
+      // 已放大 → 复位
+      _controller.value = Matrix4.identity();
+    } else {
+      // 以双击位置为中心放大到 2.5x
+      final pos = _doubleTapDetails?.localPosition;
+      const scale = 2.5;
+      if (pos == null) {
+        _controller.value = Matrix4.identity()..scaleByDouble(scale, scale, scale, 1);
+      } else {
+        _controller.value = Matrix4.identity()
+          ..translateByDouble(-pos.dx * (scale - 1), -pos.dy * (scale - 1), 0, 1)
+          ..scaleByDouble(scale, scale, scale, 1);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Stack(children: [
+        // 单击空白关闭。
+        GestureDetector(
+          onTap: () => Navigator.of(context).maybePop(),
+          onDoubleTapDown: (d) => _doubleTapDetails = d,
+          onDoubleTap: _handleDoubleTap,
+          child: SizedBox.expand(
+            child: InteractiveViewer(
+              transformationController: _controller,
+              minScale: 1,
+              maxScale: 5,
+              child: Center(child: AlbumImage(url: widget.url, fit: BoxFit.contain)),
+            ),
+          ),
+        ),
+        Positioned(
+          top: MediaQuery.of(context).padding.top + 8, right: 8,
+          child: IconButton(
+            icon: const Icon(Icons.close, color: Colors.white, size: 28),
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+      ]),
+    );
+  }
 }

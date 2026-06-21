@@ -16,6 +16,7 @@ import '../../../shared/widgets/app_snackbar.dart';
 import '../../auth/application/auth_notifier.dart';
 import '../application/albums_providers.dart';
 import '../data/album_models.dart';
+import 'album_image.dart';
 
 /// 相册详情页（对齐 Web AlbumDetailPage，含上传照片弹窗）。
 class AlbumDetailPage extends ConsumerStatefulWidget {
@@ -30,6 +31,11 @@ class _AlbumDetailPageState extends ConsumerState<AlbumDetailPage> {
   bool _loading = true;
   ProviderSubscription<AsyncValue<RealtimeEvent>>? _sub;
 
+  // ── 照片懒加载（一次性拿到全量照片元数据，但分批渲染，避免一次性创建大量 Image 并发请求）──
+  static const int _pageStep = 12;
+  int _visibleCount = _pageStep;
+  final ScrollController _scrollController = ScrollController();
+
   // ── 本地缓存（SWR，单实体，无 PII）────
   static const _entityType = 'album_detail';
   String? get _accountId => ref.read(authProvider).currentUser?.accountId;
@@ -39,10 +45,22 @@ class _AlbumDetailPageState extends ConsumerState<AlbumDetailPage> {
     final ev = n.value; if (ev == null) return;
     if (ev.typeEnum == RealtimeEventType.albumPhotoCreated && ev.payload['album_id'] == widget.albumId) _load(showLoading: false);
   });
-  WidgetsBinding.instance.addPostFrameCallback((_) => _load()); }
+  WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  _scrollController.addListener(_onScroll); }
 
   @override
-  void dispose() { _sub?.close(); super.dispose(); }
+  void dispose() { _sub?.close(); _scrollController.removeListener(_onScroll); _scrollController.dispose(); super.dispose(); }
+
+  /// 滚动接近底部时追加一批照片。
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final total = _a?.photos.length ?? 0;
+    if (_visibleCount >= total) return;
+    final pos = _scrollController.position;
+    if (pos.pixels >= pos.maxScrollExtent - 400) {
+      setState(() => _visibleCount = (_visibleCount + _pageStep).clamp(0, total));
+    }
+  }
 
   Future<void> _load({bool showLoading = true}) async {
     if (showLoading && mounted) setState(() => _loading = true);
@@ -123,7 +141,7 @@ class _AlbumDetailPageState extends ConsumerState<AlbumDetailPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('相册详情')),
       body: _loading ? const Center(child: CircularProgressIndicator()) : _a == null ? const Center(child: Text('相册不存在')) : SafeArea(
-        child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: SingleChildScrollView(controller: _scrollController, padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             _t(_a!.categoryDisplay), const Spacer(),
             ElevatedButton.icon(onPressed: _showUpload, icon: const Icon(Icons.upload, size: 16), label: const Text('上传照片')),
@@ -134,18 +152,22 @@ class _AlbumDetailPageState extends ConsumerState<AlbumDetailPage> {
           if (_a!.description.isNotEmpty) ...[const SizedBox(height: 10), Text(_a!.description, style: const TextStyle(height: 1.7, color: AppColors.textContent))],
           const SizedBox(height: 16),
           if (_a!.photos.isEmpty) const Text('这个相册还没有照片', style: TextStyle(color: AppColors.textSecondary)),
-          ..._a!.photos.map((p) => GestureDetector(
+          ..._a!.photos.take(_visibleCount).map((p) => GestureDetector(
                 onTap: () => context.push(AppRoutes.photoOf(p.id)),
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(border: Border.all(color: AppColors.border), borderRadius: BorderRadius.circular(10)),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(9)),
-                      child: Image.network(p.imageUrl, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(height: 180, child: Center(child: Icon(Icons.broken_image_outlined))))),
+                      child: AlbumImage(url: p.imageUrl, width: double.infinity, fit: BoxFit.cover)),
                     Padding(padding: const EdgeInsets.all(10), child: Text(p.caption.isNotEmpty ? p.caption : '暂无说明', style: TextStyle(color: p.caption.isNotEmpty ? AppColors.textContent : AppColors.textSecondary))),
                   ]),
                 ),
               )),
+          if (_visibleCount < _a!.photos.length)
+            Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Center(child: TextButton(
+              onPressed: () => setState(() => _visibleCount = (_visibleCount + _pageStep).clamp(0, _a!.photos.length)),
+              child: Text('加载更多（${_a!.photos.length - _visibleCount} 张）')))),
         ])),
       ),
     );
