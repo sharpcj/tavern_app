@@ -66,6 +66,20 @@ dev_dependencies:
   riverpod_generator: ^2.6.3
   drift_dev: ^2.20.0
 
+  # 应用图标生成（一次性工具：dart run flutter_launcher_icons）
+  flutter_launcher_icons: ^0.14.1
+
+# 应用图标配置：主图 assets/icon/app_icon.png（绿色渐变满铺，ComfyUI 生成后压缩）。
+# 该图为同色系满铺图、无透明区域，故 Android 自适应前景直接用整图，
+# 背景色取图片底部深绿，系统圆角/圆形遮罩裁切后露出的边缘仍协调。
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#4A7D47"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
