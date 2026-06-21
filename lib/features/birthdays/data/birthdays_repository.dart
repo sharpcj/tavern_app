@@ -14,9 +14,11 @@ class BirthdaysRepository {
     return Paginated.fromAny(resp.data, BirthdayClassmate.fromJson).results;
   }
 
-  Future<List<BirthdayWish>> fetchWishes({int pageSize = 50}) async {
-    final resp = await _dio.get<dynamic>('/v1/birthdays/wishes/', queryParameters: {'page_size': pageSize});
-    return Paginated.fromAny(resp.data, BirthdayWish.fromJson).results;
+  /// 祝福留言列表：GET /v1/birthdays/wishes/（分页）。
+  Future<Paginated<BirthdayWish>> fetchWishes({int page = 1, int pageSize = 20}) async {
+    final resp = await _dio.get<dynamic>('/v1/birthdays/wishes/',
+        queryParameters: {'page': page, 'page_size': pageSize});
+    return Paginated.fromAny(resp.data, BirthdayWish.fromJson);
   }
 
   Future<void> createWish({List<String>? recipientIds, required String content, required String displayMode}) async {

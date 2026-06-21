@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/cache/cache_providers.dart';
 import '../../../core/cache/cached_resource.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/network/dio_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/enums/app_enums.dart';
+import '../../../shared/models/paginated.dart';
 import '../../../shared/utils/formatters.dart';
 import '../../../shared/widgets/app_snackbar.dart';
 import '../../../shared/widgets/report_button.dart';
@@ -25,6 +27,7 @@ class BirthdayPage extends ConsumerStatefulWidget {
 }
 
 class _BirthdayPageState extends ConsumerState<BirthdayPage> {
+  final _scrollController = ScrollController();
   List<BirthdayClassmate> _bd = [];
   List<BirthdayWish> _wishes = [];
   Set<String> _selected = {};
@@ -32,6 +35,9 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
   DisplayMode _mode = DisplayMode.realName;
   bool _loading = true;
   bool _submitting = false;
+  bool _loadingMoreWishes = false;
+  int _wishPage = 1;
+  int _wishTotal = 0;
   String _quickSel = '';
   String? _error;
 
@@ -61,10 +67,25 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
   ];
 
   @override
-  void initState() { super.initState(); WidgetsBinding.instance.addPostFrameCallback((_) => _load()); }
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+  }
 
   @override
-  void dispose() { _content.dispose(); super.dispose(); }
+  void dispose() {
+    _scrollController.dispose();
+    _content.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 300) {
+      _loadMoreWishes();
+    }
+  }
 
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
@@ -93,23 +114,54 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
     // SWR 第二步：拉网络覆盖并回写缓存。
     try {
       final repo = ref.read(birthdaysRepositoryProvider);
-      final results = await Future.wait([repo.fetchCurrentMonth(), repo.fetchWishes()]);
+      final results = await Future.wait([
+        repo.fetchCurrentMonth(),
+        repo.fetchWishes(page: 1, pageSize: AppConfig.defaultPageSize),
+      ]);
       if (!mounted) return;
       final bd = results[0] as List<BirthdayClassmate>;
-      final wishes = results[1] as List<BirthdayWish>;
-      setState(() { _bd = bd; _wishes = wishes; });
+      final wishesPage = results[1] as Paginated<BirthdayWish>;
+      setState(() {
+        _bd = bd;
+        _wishes = wishesPage.results;
+        _wishPage = 1;
+        _wishTotal = wishesPage.count;
+      });
       if (accountId != null && accountId.isNotEmpty) {
         final store = ref.read(cacheStoreProvider);
         unawaited(store.writeCachedList<BirthdayClassmate>(
           ownerAccountId: accountId, entityType: _entityType, cacheKey: 'current-month', items: bd, count: bd.length, codec: _bdCodec));
         unawaited(store.writeCachedList<BirthdayWish>(
-          ownerAccountId: accountId, entityType: _entityType, cacheKey: 'wishes', items: wishes, count: wishes.length, codec: _wishCodec));
+          ownerAccountId: accountId, entityType: _entityType, cacheKey: 'wishes', items: wishesPage.results, count: wishesPage.count, codec: _wishCodec));
       }
     } catch (e) {
       // 已有缓存内容时不覆盖为错误态，仅在无任何数据时显示错误。
       if (mounted && _bd.isEmpty && _wishes.isEmpty) setState(() => _error = asApiException(e).message);
     }
     if (mounted) setState(() => _loading = false);
+  }
+
+  /// 触底加载更多祝福留言（累加，对齐动态页）。
+  Future<void> _loadMoreWishes() async {
+    if (_loadingMoreWishes || _loading) return;
+    if (_wishes.length >= _wishTotal) return; // 没有更多
+    setState(() => _loadingMoreWishes = true);
+    try {
+      final next = _wishPage + 1;
+      final resp = await ref.read(birthdaysRepositoryProvider).fetchWishes(
+            page: next,
+            pageSize: AppConfig.defaultPageSize,
+          );
+      if (!mounted) return;
+      setState(() {
+        _wishPage = next;
+        _wishes.addAll(resp.results);
+        _wishTotal = resp.count;
+      });
+    } catch (_) {
+    } finally {
+      if (mounted) setState(() => _loadingMoreWishes = false);
+    }
   }
 
   void _toggle(String id) => setState(() => _selected.contains(id) ? _selected.remove(id) : _selected.add(id));
@@ -123,8 +175,17 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
       if (!mounted) return;
       AppSnackbar.success(context, '祝福已发布');
       _content.clear(); _quickSel = '';
-      final wishes = await ref.read(birthdaysRepositoryProvider).fetchWishes();
-      if (mounted) setState(() => _wishes = wishes);
+      final page = await ref.read(birthdaysRepositoryProvider).fetchWishes(
+            page: 1,
+            pageSize: AppConfig.defaultPageSize,
+          );
+      if (mounted) {
+        setState(() {
+          _wishes = page.results;
+          _wishPage = 1;
+          _wishTotal = page.count;
+        });
+      }
     } catch (e) { if (mounted) AppSnackbar.error(context, asApiException(e).submitMessage('发布失败')); }
     if (mounted) setState(() => _submitting = false);
   }
@@ -137,7 +198,7 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
         : (_error != null && _bd.isEmpty && _wishes.isEmpty)
           ? ErrorRetry(message: _error!, icon: Icons.wifi_off_rounded, onRetry: _load)
           : SafeArea(
-        child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: SingleChildScrollView(controller: _scrollController, padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const Text('这里只展示本月生日同学和生日月份，不展示出生年份和具体日期。祝福内容公开在班级内部。', style: TextStyle(color: AppColors.textSecondary)),
           const SizedBox(height: 20),
           Text('本月生日同学', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
@@ -201,6 +262,11 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
                   ReportButton(targetType: ReportTargetType.birthdayWish, objectId: w.id),
                 ]),
               )),
+          if (_loadingMoreWishes)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 16),
+              child: Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))),
+            ),
         ])),
       ),
     );
