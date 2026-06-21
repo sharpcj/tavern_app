@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -25,7 +26,8 @@ class _SplashPageState extends ConsumerState<SplashPage> with TickerProviderStat
   StreamSubscription<PlayerState>? _stateSub;
   bool _audioStarted = false;
   bool _navigated = false;
-  String _hint = '点击任意位置开始';
+  // 手机端可直接自动播放，初始即「跳过」语义；Web 端浏览器禁止未经交互的自动播放，需先点击「开始」。
+  String _hint = kIsWeb ? '点击任意位置开始' : '点击任意位置跳过';
 
   late final AnimationController _iconController;
 
@@ -37,7 +39,10 @@ class _SplashPageState extends ConsumerState<SplashPage> with TickerProviderStat
       duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _tryAutoPlay());
+    // 手机端直接自动播放；Web 端浏览器拦截自动播放，等用户首次点击再播放。
+    if (!kIsWeb) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _tryAutoPlay());
+    }
   }
 
   Future<void> _tryAutoPlay() async {
@@ -89,6 +94,12 @@ class _SplashPageState extends ConsumerState<SplashPage> with TickerProviderStat
   }
 
   void _handleTap() {
+    // 手机端：点击任意位置直接跳过（音频已在进入时自动播放）。
+    if (!kIsWeb) {
+      _skip();
+      return;
+    }
+    // Web 端：首次点击开始播放（解除浏览器自动播放限制），再次点击跳过。
     if (!_audioStarted) {
       _startAudio();
     } else {
