@@ -111,7 +111,13 @@ class _BirthdayPageState extends ConsumerState<BirthdayPage> {
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
             initialValue: _quickSel == '' ? null : _quickSel,
-            items: [const DropdownMenuItem(value: '', child: Text('选择一条默认祝福语，或直接手动输入')), ..._quickWishes.map((w) => DropdownMenuItem(value: w, child: Text(w, maxLines: 2, overflow: TextOverflow.ellipsis)))],
+            isExpanded: true,
+            decoration: const InputDecoration(border: OutlineInputBorder(), isDense: true, contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 12)),
+            selectedItemBuilder: (context) => [
+              const Text('选择一条默认祝福语，或直接手动输入', maxLines: 1, overflow: TextOverflow.ellipsis),
+              ..._quickWishes.map((w) => Text(w, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ],
+            items: [const DropdownMenuItem(value: '', child: Text('选择一条默认祝福语，或直接手动输入', maxLines: 1, overflow: TextOverflow.ellipsis)), ..._quickWishes.map((w) => DropdownMenuItem(value: w, child: Text(w, maxLines: 2, overflow: TextOverflow.ellipsis)))],
             onChanged: (v) => setState(() { if (v != null && v.isNotEmpty) { _content.text = v; _quickSel = v; } }),
           ),
           const SizedBox(height: 10),
