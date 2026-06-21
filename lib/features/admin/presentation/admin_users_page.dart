@@ -79,10 +79,10 @@ class _AdminUsersPageState extends ConsumerState<AdminUsersPage> {
     margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: AppColors.cardBackground, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [Text(u.realName, style: const TextStyle(fontWeight: FontWeight.w600)), const Spacer(), _t(u.roleDisplay, AppColors.primary), const SizedBox(width: 6), _t(u.accountStatusDisplay, u.accountStatus == 'normal' ? AppColors.success : u.accountStatus == 'banned' ? AppColors.danger : AppColors.warning)]),
+      Row(children: [Expanded(child: Text(u.realName, style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)), const SizedBox(width: 8), _t(u.roleDisplay, AppColors.primary), const SizedBox(width: 6), _t(u.accountStatusDisplay, u.accountStatus == 'normal' ? AppColors.success : u.accountStatus == 'banned' ? AppColors.danger : AppColors.warning)]),
       const SizedBox(height: 4),
       Text(u.email, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-      Row(children: [Text('审核: ${u.reviewStatusDisplay}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)), const Spacer(), TextButton(style: _dense(), onPressed: () => _edit(u), child: const Text('编辑', style: TextStyle(fontSize: 13)))]),
+      Row(children: [Expanded(child: Text('审核: ${u.reviewStatusDisplay}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13), overflow: TextOverflow.ellipsis)), const SizedBox(width: 8), TextButton(style: _dense(), onPressed: () => _edit(u), child: const Text('编辑', style: TextStyle(fontSize: 13)))]),
     ]),
   );
 

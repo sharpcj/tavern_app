@@ -464,7 +464,7 @@ class _PostDetailPageState extends ConsumerState<PostDetailPage> {
   }) {
     return Row(
       children: [
-        Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+        Flexible(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14), overflow: TextOverflow.ellipsis)),
         const SizedBox(width: 8),
         Text(TimeFormat.short(createdAt),
             style: const TextStyle(fontSize: 12, color: AppColors.textTertiary)),

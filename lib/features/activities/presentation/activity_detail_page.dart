@@ -310,7 +310,7 @@ class _ActivityDetailPageState extends ConsumerState<ActivityDetailPage> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: AppColors.cardBackground, borderRadius: BorderRadius.circular(10), border: Border.all(color: AppColors.border)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w600)), const Spacer(), Text(subtitle, style: const TextStyle(color: AppColors.textSecondary))]),
+          Row(children: [Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)), const SizedBox(width: 8), Text(subtitle, style: const TextStyle(color: AppColors.textSecondary))]),
           Text(detail, style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
           Text(note, style: const TextStyle(fontSize: 13, color: AppColors.textContent)),
         ]),

@@ -67,7 +67,7 @@ class _AdminReportsPageState extends ConsumerState<AdminReportsPage> {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10), padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: AppColors.cardBackground, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Text('#${r.id} ${r.reporterName}', style: const TextStyle(fontWeight: FontWeight.w600)), const Spacer(), _t(r.statusDisplay, r.status == 'resolved' ? AppColors.success : r.status == 'ignored' ? AppColors.info : AppColors.warning)]),
+        Row(children: [Expanded(child: Text('#${r.id} ${r.reporterName}', style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)), const SizedBox(width: 8), _t(r.statusDisplay, r.status == 'resolved' ? AppColors.success : r.status == 'ignored' ? AppColors.info : AppColors.warning)]),
         Text('${r.targetType} - ${r.targetLabel}', style: const TextStyle(color: AppColors.textSecondary)),
         Text(r.reasonDisplay, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         Align(alignment: Alignment.centerRight, child: TextButton(onPressed: r.status == 'resolved' || r.status == 'ignored' ? null : () => _handle(r), child: const Text('处理', style: TextStyle(fontSize: 13)))),

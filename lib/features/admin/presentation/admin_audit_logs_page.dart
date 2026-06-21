@@ -35,7 +35,7 @@ class _AdminAuditLogsPageState extends ConsumerState<AdminAuditLogsPage> {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10), padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: AppColors.cardBackground, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Text('#${l.id} ${l.actorName}', style: const TextStyle(fontWeight: FontWeight.w600)), const Spacer(), Text(TimeFormat.full(l.createdAt), style: const TextStyle(color: AppColors.textTertiary, fontSize: 11))]),
+        Row(children: [Expanded(child: Text('#${l.id} ${l.actorName}', style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)), const SizedBox(width: 8), Text(TimeFormat.full(l.createdAt), style: const TextStyle(color: AppColors.textTertiary, fontSize: 11))]),
         Text('动作: ${l.action}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         if (l.targetType != null) Text('对象: ${l.targetType} #${l.targetObjectId}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         if (l.reason.isNotEmpty) Text('原因: ${l.reason}', style: const TextStyle(fontSize: 13)),

@@ -39,7 +39,7 @@ class _AdminReviewPageState extends ConsumerState<AdminReviewPage> {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 10), padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(color: AppColors.cardBackground, borderRadius: BorderRadius.circular(12), border: Border.all(color: AppColors.border)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [Text(u.realName, style: const TextStyle(fontWeight: FontWeight.w600)), const Spacer(), _t(u.reviewStatusDisplay, u.reviewStatus == 'approved' ? AppColors.success : u.reviewStatus == 'rejected' ? AppColors.danger : AppColors.warning)]),
+        Row(children: [Expanded(child: Text(u.realName, style: const TextStyle(fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)), const SizedBox(width: 8), _t(u.reviewStatusDisplay, u.reviewStatus == 'approved' ? AppColors.success : u.reviewStatus == 'rejected' ? AppColors.danger : AppColors.warning)]),
         Text(u.email, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
         Text('${u.highSchool} · ${u.highSchoolClass}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
         if (u.extraInfo.isNotEmpty) Text(u.extraInfo, style: const TextStyle(color: AppColors.textContent, fontSize: 13)),

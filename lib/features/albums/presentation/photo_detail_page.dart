@@ -132,8 +132,8 @@ class _PhotoDetailPageState extends ConsumerState<PhotoDetailPage> {
           Text(_p!.caption, style: TextStyle(color: _p!.caption.isNotEmpty ? AppColors.textContent : AppColors.textSecondary, height: 1.6)),
           const SizedBox(height: 6),
           Row(children: [
-            Text('上传人：${_p!.displayName} · ${TimeFormat.short(_p!.createdAt)}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-            const Spacer(),
+            Expanded(child: Text('上传人：${_p!.displayName} · ${TimeFormat.short(_p!.createdAt)}', style: const TextStyle(color: AppColors.textSecondary, fontSize: 13), overflow: TextOverflow.ellipsis)),
+            const SizedBox(width: 8),
             ReportButton(targetType: ReportTargetType.photo, objectId: _p!.id),
           ]),
           const Divider(height: 32),
@@ -190,7 +190,7 @@ class _PhotoDetailPageState extends ConsumerState<PhotoDetailPage> {
   }
 
   Widget _metaRow(String name, String? createdAt, {required bool isMine, required int commentId, required VoidCallback onReply}) => Row(children: [
-        Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+        Flexible(child: Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13), overflow: TextOverflow.ellipsis)),
         const SizedBox(width: 6),
         Text(TimeFormat.short(createdAt), style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
         const Spacer(),
