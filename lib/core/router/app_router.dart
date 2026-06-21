@@ -36,6 +36,7 @@ import '../../features/profile/presentation/classmate_list_page.dart';
 import '../../features/profile/presentation/profile_edit_page.dart';
 import '../../shared/widgets/placeholder_page.dart';
 import 'app_routes.dart';
+import 'tab_transition.dart';
 
 /// 把 Riverpod 的 auth 状态变化转成 Listenable，驱动 go_router 重新评估守卫。
 class _AuthRefreshNotifier extends ChangeNotifier {
@@ -147,7 +148,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: AppRoutes.reviewStatus, name: 'review-status', builder: (c, s) => const ReviewStatusPage()),
 
       // 普通用户区（DefaultLayout 提供底部导航 + 顶栏 + 抽屉菜单）
-      GoRoute(path: AppRoutes.home, name: 'home', builder: (c, s) => const DefaultLayout(child: PostListPage())),
+      GoRoute(path: AppRoutes.home, name: 'home', pageBuilder: (c, s) => TabTransition.page(state: s, index: 0, child: const DefaultLayout(child: PostListPage()))),
       GoRoute(path: AppRoutes.profileEdit, name: 'profile-edit', builder: (c, s) => const DefaultLayout(child: ProfileEditPage())),
       GoRoute(path: AppRoutes.classmates, name: 'classmate-list', builder: (c, s) => const DefaultLayout(child: ClassmateListPage())),
       GoRoute(
@@ -161,7 +162,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: 'post-detail',
         builder: (c, s) => DefaultLayout(child: PostDetailPage(postId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.activities, name: 'activity-list', builder: (c, s) => const DefaultLayout(child: ActivityListPage())),
+      GoRoute(path: AppRoutes.activities, name: 'activity-list', pageBuilder: (c, s) => TabTransition.page(state: s, index: 1, child: const DefaultLayout(child: ActivityListPage()))),
       GoRoute(path: AppRoutes.activityCreate, name: 'activity-create', builder: (c, s) => const DefaultLayout(child: ActivityCreatePage())),
       GoRoute(
         path: AppRoutes.activityDetail,
@@ -175,7 +176,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: 'announcement-detail',
         builder: (c, s) => DefaultLayout(child: AnnouncementDetailPage(announcementId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.albums, name: 'album-list', builder: (c, s) => const DefaultLayout(child: AlbumListPage())),
+      GoRoute(path: AppRoutes.albums, name: 'album-list', pageBuilder: (c, s) => TabTransition.page(state: s, index: 2, child: const DefaultLayout(child: AlbumListPage()))),
       GoRoute(path: AppRoutes.albumCreate, name: 'album-create', builder: (c, s) => const DefaultLayout(child: AlbumCreatePage())),
       GoRoute(
         path: AppRoutes.albumDetail,
@@ -187,7 +188,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         name: 'photo-detail',
         builder: (c, s) => DefaultLayout(child: PhotoDetailPage(photoId: int.tryParse(s.pathParameters['id'] ?? '') ?? 0)),
       ),
-      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', builder: (c, s) => const DefaultLayout(child: BirthdayPage())),
+      GoRoute(path: AppRoutes.birthdays, name: 'birthdays', pageBuilder: (c, s) => TabTransition.page(state: s, index: 3, child: const DefaultLayout(child: BirthdayPage()))),
       GoRoute(path: AppRoutes.notifications, name: 'notifications', builder: (c, s) => const DefaultLayout(child: NotificationsPage())),
 
       // 管理区
